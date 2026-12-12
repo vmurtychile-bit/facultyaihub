@@ -18,12 +18,12 @@ The three Tango experts are synthetic and must always be labelled as such on the
 - **What the page shows** (bio, stance, scripted replies used without sign-in): `webpages/Tango.dc.html`, Vik's design.
 - **The `.md` files:** human-readable profiles. Keep them in line with the two above.
 
-## Models (cheapest options, a different one per expert)
+## Models (a different one per expert, cheapest option of each family)
 
 | Expert | Model | Price per million tokens (input / output) |
 |---|---|---|
 | Valentina Moreau, practitioner | Claude Haiku 5.5 | USD 0.10 / 0.50 |
-| Marisol Echeverría-Hale, dean | Claude Haiku 4.5 | USD 1 / 5 |
+| Marisol Echeverría-Hale, dean | Claude Opus 5.5 (cheapest Opus) | USD 4 / 20 |
 | Tomás Alvarenga, researcher | Claude Sonnet 5.5 | USD 2 / 10 |
 
-A typical reply costs between USD 0.0001 (Haiku 5.5) and USD 0.003 (Sonnet 5.5).
+A typical reply costs between USD 0.0001 (Haiku 5.5) and about USD 0.006 (Opus 5.5).

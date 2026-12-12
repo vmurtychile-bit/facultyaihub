@@ -19,6 +19,8 @@ const PERSONA_IDS: PersonaId[] = ['dean', 'researcher', 'practitioner'];
 const MAX_TEXT = 1000;
 const HISTORY_MESSAGES = 12;
 const MAX_OUTPUT_TOKENS = 400;
+// Anthropic errors that mean "no money left" (credit balance, spend limit, billing).
+const BILLING_ERROR = /credit balance|spend limit|spending limit|billing|insufficient|Anthropic 402/i;
 
 const ALLOWED_ORIGIN = /^(https:\/\/(www\.)?facultyaihub\.com|https:\/\/facultyaihub(-[a-z0-9-]+)?\.vercel\.app|http:\/\/localhost:\d+|http:\/\/127\.0\.0\.1:\d+)$/;
 
@@ -175,7 +177,11 @@ Deno.serve(async (req) => {
   const replies = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
   const failed = input.personas.filter((_, i) => results[i].status === 'rejected');
   results.forEach((r) => { if (r.status === 'rejected') console.error(String(r.reason)); });
-  if (replies.length === 0) return json({ status: 'fallback', reason: 'ai_error' }, 200, origin);
+  if (replies.length === 0) {
+    // Out of Anthropic credits or over the workspace spend limit: same message as our own budget cap.
+    const outOfCredit = results.some((r) => r.status === 'rejected' && BILLING_ERROR.test(String(r.reason)));
+    return json({ status: 'fallback', reason: outOfCredit ? 'budget' : 'ai_error' }, 200, origin);
+  }
 
   // 6. Save
   if (!conversationId) {

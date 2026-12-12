@@ -26,7 +26,7 @@ const DICT = {
   },
 };
 const t = translator(DICT);
-const MODEL_LABELS = { 'claude-haiku-4-5-20251001': 'Claude Haiku 4.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
+const MODEL_LABELS = { 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-haiku-4-5-20251001': 'Claude Haiku 4.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
 const LIMIT = 200;
 
 const list = document.getElementById('list');

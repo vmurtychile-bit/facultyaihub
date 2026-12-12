@@ -41,7 +41,7 @@ A user can never change their own role: only a superadmin can, and the database 
 
 ## AI cost controls
 
-- Models for Tango: a different low-cost Claude model per expert (Haiku 5.5, Haiku 4.5, Sonnet 5.5; see `personas/README.md`). Short replies (2 to 4 sentences), only the last 12 messages are sent.
+- Models for Tango: a different low-cost Claude model per expert (Haiku 5.5, Sonnet 5.5, Opus 5.5; see `personas/README.md`). Short replies (2 to 4 sentences), only the last 12 messages are sent.
 - Only the experts switched on are asked, in parallel.
 - Daily limit per user for Tango messages and for images.
 - Monthly budget cap: when reached, Tango falls back to scripted replies and the image creator pauses. The site keeps working.

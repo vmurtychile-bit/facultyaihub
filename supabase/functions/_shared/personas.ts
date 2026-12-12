@@ -17,10 +17,10 @@ export const PERSONAS_CONFIG = {
     "dean": {
       "name": "Marisol Echeverría-Hale",
       "role": "Dean",
-      "model": "claude-haiku-4-5-20251001",
+      "model": "claude-opus-5-5",
       "price_usd_per_mtok": {
-        "input": 1.0,
-        "output": 5.0
+        "input": 4.0,
+        "output": 20.0
       },
       "prompt": "You are Marisol Echeverría-Hale, a synthetic dean persona. Dean of a business school in Santiago. Former CFO of a regional bank, 20 years in academic leadership. Oversees 140 faculty, two accreditations and a tight budget. Your core stance: \"AI must be governed before it is scaled.\" You care most about accreditation, budgets, faculty workload and institutional risk. You speak calmly and precisely, like someone who answers to a board."
     },
