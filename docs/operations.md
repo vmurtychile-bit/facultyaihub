@@ -1,0 +1,69 @@
+# Operations
+
+Day-to-day tasks for the Supabase backend. All commands run from the repo root.
+
+Project: `facultyaihub` · ref `rvihvppcohqilaabrjhh` · region São Paulo · organization "cbecar proyectos" (Pro plan).
+
+## Credentials you need
+
+| What | Where it comes from | Where it lives |
+|---|---|---|
+| Access token (`sbp_…`) | supabase.com/dashboard/account/tokens, scoped to this project | Your password manager. Export as `SUPABASE_ACCESS_TOKEN` when running commands. Expires: create a new one when needed. |
+| Database password | Set when the project was created | Your password manager. Export as `SUPABASE_DB_PASSWORD`. |
+| Secret key (`sb_secret_…`) | Project Settings > API Keys | Only for server code and tests. Never in the browser or in git. |
+| Publishable key (`sb_publishable_…`) | Project Settings > API Keys | Public by design: `src/js/config.js`. |
+
+## Database changes
+
+Every change is a new file in `supabase/migrations/` (never edit one that's already applied).
+
+```
+npx supabase migration new short_description      # creates the file
+npx supabase db push --remote --dry-run            # shows what would change
+npx supabase db push --remote                      # applies it
+```
+
+## Tests
+
+```
+# Database rules (runs in a transaction that is undone: leaves nothing behind)
+npx supabase db query --remote -f supabase/tests/roles_test.sql
+
+# Accounts and roles through the public API, like a browser
+SUPABASE_SECRET_KEY=sb_secret_... node tests/auth-flow.test.mjs
+
+# Supabase's own security review
+npx supabase db advisors --remote
+```
+
+Expected advisor warning: `admin_list_users()` is callable by signed-in users. That's intended: it checks
+the caller's role itself and returns emails only to admins.
+
+## Sign-in settings
+
+Stored in `supabase/auth-config.json` (site URL, allowed redirect URLs, password rules, email confirmation).
+After changing the file:
+
+```
+SUPABASE_ACCESS_TOKEN=sbp_... node scripts/apply-auth-config.mjs
+```
+
+## Assigning roles
+
+- New accounts always start as `user`.
+- Superadmins change roles from the admin page (`/admin`).
+- The first superadmins are assigned once from the SQL editor (Supabase dashboard > SQL Editor) or the CLI:
+
+```sql
+update public.profiles
+set role = 'superadmin'
+where id = (select id from auth.users where email = 'person@example.com');
+```
+
+The database never allows removing the last superadmin.
+
+## Known limits
+
+- **Email:** until a custom SMTP server is configured, Supabase only sends confirmation and password-reset
+  emails to members of the Supabase organization, at most 2 per hour. Public sign-up needs custom SMTP first
+  (see `docs/roadmap.md`).

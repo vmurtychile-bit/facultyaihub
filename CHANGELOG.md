@@ -8,6 +8,13 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 - Project structure: `docs/` (architecture, roadmap), `CONTRIBUTING.md`, this changelog, Pull Request template, `supabase/` folder.
 - README section on how changes get published.
 
+- User accounts on Supabase: sign up, sign in, password reset and change, editable display name (`/account`).
+- Roles `superadmin`, `admin`, `user`, enforced by Row Level Security in the database; only superadmins change roles.
+- Global settings (AI on/off, daily limits, monthly budget) editable by superadmins.
+- Admin page (`/admin`): user list with roles, global settings.
+- Account button on every page.
+- Database migrations, SQL tests, end-to-end API tests, `docs/operations.md`.
+
 ### Changed
 - Tango experts renamed: Dean Marisol Echeverría-Hale, Associate Professor Tomás Alvarenga (researcher), Adjunct Professor Valentina Moreau (practitioner). Cards show the academic title.
 - Branch flow: changes go to `develop` and are released together to `main`.

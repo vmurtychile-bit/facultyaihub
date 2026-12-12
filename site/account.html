@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account · facultyaihub.com</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/account.js"></script>
+</head>
+<body class="fah-page">
+<header class="fah-header">
+  <a class="fah-brand" href="index.html">facultyaihub</a>
+  <div class="fah-lang" role="group" aria-label="Language">
+    <button type="button" data-lang="es">ES</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+
+<main class="fah-main">
+  <h1 data-t="title"></h1>
+  <p class="fah-lede" data-t="lede"></p>
+
+  <!-- Signed out -->
+  <section id="signed-out" class="fah-card" hidden>
+    <div class="fah-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="signin" data-t="tabSignIn"></button>
+      <button type="button" role="tab" data-tab="signup" data-t="tabSignUp"></button>
+      <button type="button" role="tab" data-tab="reset" data-t="tabReset"></button>
+    </div>
+
+    <form id="form-signin" class="fah-form" data-panel="signin">
+      <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-t="password"></span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="fah-btn" type="submit" data-t="signIn"></button>
+    </form>
+
+    <form id="form-signup" class="fah-form" data-panel="signup" hidden>
+      <label><span data-t="name"></span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
+      <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-t="password"></span>
+        <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <span class="fah-hint" data-t="passwordHint"></span>
+      </label>
+      <button class="fah-btn" type="submit" data-t="signUp"></button>
+    </form>
+
+    <form id="form-reset" class="fah-form" data-panel="reset" hidden>
+      <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
+      <button class="fah-btn" type="submit" data-t="sendReset"></button>
+    </form>
+
+    <p class="fah-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- Choosing a new password after a reset link -->
+  <section id="new-password" class="fah-card" hidden>
+    <form id="form-new-password" class="fah-form">
+      <label><span data-t="newPassword"></span>
+        <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <span class="fah-hint" data-t="passwordHint"></span>
+      </label>
+      <button class="fah-btn" type="submit" data-t="savePassword"></button>
+    </form>
+    <p class="fah-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- Signed in -->
+  <section id="signed-in" class="fah-card" hidden>
+    <p><span data-t="signedInAs"></span> <strong id="me-email"></strong> <span id="me-role" class="fah-badge"></span></p>
+    <form id="form-profile" class="fah-form">
+      <label><span data-t="name"></span><input name="name" type="text" maxlength="80" required></label>
+      <button class="fah-btn" type="submit" data-t="saveName"></button>
+    </form>
+    <h2 data-t="changePassword"></h2>
+    <form id="form-change-password" class="fah-form">
+      <label><span data-t="newPassword"></span>
+        <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <span class="fah-hint" data-t="passwordHint"></span>
+      </label>
+      <button class="fah-btn" type="submit" data-t="savePassword"></button>
+    </form>
+    <p style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px">
+      <a id="admin-link" class="fah-btn secondary" href="admin.html" hidden data-t="admin" style="display:inline-flex;align-items:center;text-decoration:none"></a>
+      <button id="sign-out" class="fah-btn secondary" type="button" data-t="signOut"></button>
+    </p>
+    <p class="fah-msg" role="status" aria-live="polite"></p>
+  </section>
+</main>
+</body>
+</html>

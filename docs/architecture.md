@@ -52,8 +52,13 @@ A user can never change their own role: only a superadmin can, and the database 
 | Folder | Contents |
 |---|---|
 | `webpages/` | Page sources in Claude Design format and their images. Edit pages here. |
+| `src/` | Hand-written app code: account and admin pages, shared JavaScript (Supabase client, account button) and CSS. Copied into `site/` by the build. |
 | `site/` | Generated website served by Vercel. Don't edit by hand: run `python3 build_site.py`. |
 | `personas/` | Profiles of the synthetic experts and the Time Machine persona. |
 | `supabase/migrations/` | Database schema, roles and security policies (SQL). |
 | `supabase/functions/` | Edge Functions (TypeScript, Deno): Tango and the image creator. |
-| `docs/` | Architecture, roadmap and decisions. |
+| `supabase/tests/` | SQL tests for the database rules. |
+| `supabase/auth-config.json` | Sign-in settings of the hosted project (applied with `scripts/apply-auth-config.mjs`). |
+| `tests/` | End-to-end checks through the public API. |
+| `scripts/` | Maintenance scripts. |
+| `docs/` | Architecture, roadmap, operations and decisions. |

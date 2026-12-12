@@ -6,7 +6,11 @@ import json, os, re, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'webpages')
+APP = os.path.join(HERE, 'src')    # hand-written app code (accounts, admin, AI), copied as-is
 OUT = os.path.join(HERE, 'site')
+
+# Added to every designed page: account button and its styles.
+APP_HEAD = '<link rel="stylesheet" href="css/app.css">\n<script type="module" src="js/account-widget.js"></script>'
 
 PAGES = {
     'TimeMachine.dc.html': ('index.html', 'Time Machine · facultyaihub.com'),
@@ -49,6 +53,7 @@ def build_page(src_name, out_name, title):
 {head_extra}
 <style>html,body{{height:100%}}#app{{min-height:100%}}#app>div{{min-height:100vh}}</style>
 <script src="dc-lite.js"></script>
+{APP_HEAD}
 </head>
 <body>
 <div id="app"></div>
@@ -72,6 +77,13 @@ def main():
             shutil.copy2(os.path.join(SRC, 'images', f), os.path.join(img_out, f))
     for src, (out, title) in PAGES.items():
         build_page(src, out, title)
+    # App code: account and admin pages, shared JS and CSS
+    for root, _dirs, files in os.walk(APP):
+        rel = os.path.relpath(root, APP)
+        dest = os.path.join(OUT, rel) if rel != '.' else OUT
+        os.makedirs(dest, exist_ok=True)
+        for f in files:
+            shutil.copy2(os.path.join(root, f), os.path.join(dest, f))
     json.dump({'cleanUrls': True, 'trailingSlash': False}, open(os.path.join(OUT, 'vercel.json'), 'w'), indent=2)
     print('built', sorted(os.listdir(OUT)))
 
