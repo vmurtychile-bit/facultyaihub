@@ -65,7 +65,8 @@ DCLite.mount(Component, document.getElementById('tpl'), document.getElementById(
 </body>
 </html>
 '''
-    open(os.path.join(OUT, out_name), 'w', encoding='utf-8').write(html)
+    # newline='\n': same output on Windows and Mac, so rebuilding never shows false changes
+    open(os.path.join(OUT, out_name), 'w', encoding='utf-8', newline='\n').write(html)
 
 
 def main():
@@ -84,7 +85,7 @@ def main():
         os.makedirs(dest, exist_ok=True)
         for f in files:
             shutil.copy2(os.path.join(root, f), os.path.join(dest, f))
-    json.dump({'cleanUrls': True, 'trailingSlash': False}, open(os.path.join(OUT, 'vercel.json'), 'w'), indent=2)
+    json.dump({'cleanUrls': True, 'trailingSlash': False}, open(os.path.join(OUT, 'vercel.json'), 'w', newline='\n'), indent=2)
     print('built', sorted(os.listdir(OUT)))
 
 

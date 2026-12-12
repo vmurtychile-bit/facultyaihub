@@ -1,6 +1,10 @@
 # Roadmap
 
-Everything is built on the `develop` branch and published together to `main` as release `v0.2.0`.
+Work is built on the `develop` branch and published to `main` in releases.
+
+- `v0.2.0`: foundation, accounts and roles (sections 0-2)
+- `v0.3.0`: Tango experts with AI and the Time Machine image creator (sections 3-4)
+- Later releases: content and design, page by page (section 5)
 
 ## 0. Foundation
 - [x] Tag the original mock as `v0.1.0` so it can be restored at any time
@@ -15,8 +19,8 @@ Everything is built on the `develop` branch and published together to `main` as 
 - [ ] Image generation provider chosen and its API key (Claude can't generate images; candidates: Mistral, FLUX)
 - [ ] Email sending for sign-up confirmation (custom SMTP, e.g. Resend free plan): **required before public sign-up** (sign-up is closed until then)
 - [ ] CAPTCHA for sign-up (Cloudflare Turnstile, free)
-- [ ] GitHub: ruleset "protect-main" (pull request required, no force push, no deletion). Admin role for collaborators doesn't exist on personal repos; backups come from Supabase Pro
-- [ ] Vercel: Vercel Authentication off for the project, so collaborators can open preview deployments
+- [x] GitHub: ruleset "protect-main" (pull request required, no force push, no deletion). Admin role for collaborators doesn't exist on personal repos; backups come from Supabase Pro
+- [x] Vercel: Vercel Authentication off for the project, so collaborators can open preview deployments
 
 ## 2. Users and roles
 - [x] Migration: `profiles` table with role `superadmin` / `admin` / `user` (default `user`)
@@ -47,7 +51,7 @@ Everything is built on the `develop` branch and published together to `main` as 
 - [ ] Design pass: Time Machine, Tango, Teaching Studio, Tool Kit, Talk, account and admin pages
 - [ ] Move the account button into each page's header
 
-## 6. Before publishing v0.2.0
+## 6. Before each release
 - [ ] Privacy notice and terms of use (Chile's data protection law, Ley 21.719)
 - [ ] Test the whole flow on the `develop` preview
-- [ ] Release PR `develop` → `main`, tag `v0.2.0`
+- [x] Release `v0.2.0` (accounts and roles)
