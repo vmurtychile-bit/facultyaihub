@@ -1,3 +1,22 @@
+# OS / editor
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies and caches
 node_modules/
+__pycache__/
+*.pyc
+
+# Secrets: never commit real keys. Copy the *.example files instead.
 .env
+.env.*
+!.env.example
+supabase/functions/.env
+!supabase/functions/.env.example
+
+# Local tool state
+.vercel/
+supabase/.temp/
+supabase/.branches/
