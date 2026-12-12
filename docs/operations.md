@@ -56,6 +56,10 @@ npx supabase functions deploy tango --remote=rvihvppcohqilaabrjhh --use-api --no
   Tango uses scripted replies.
 - Test (costs under one US cent): `SUPABASE_SECRET_KEY=sb_secret_... node tests/tango-flow.test.mjs`.
 - Logs: Supabase dashboard > Edge Functions > tango > Logs.
+- **The Anthropic key has an expiry date** (set in the Claude Console). When it expires, or when the API credit runs out,
+  Tango falls back to scripted replies. To renew: Vik creates a new key in the workspace "facultyaihub", sends it through a
+  one-time link, and it's stored with the `secrets set` command above. Credit is shared with Vik's other API use:
+  keep the monthly budget in `/admin` below what's left (USD 20 to start).
 
 ## Sign-in settings
 

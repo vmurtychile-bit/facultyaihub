@@ -4,6 +4,8 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Added
 - Tango experts on Claude for signed-in users, each on a different low-cost model: Valentina Moreau on Claude Haiku 5.5, Marisol Echeverría-Hale on Claude Opus 5.5 (cheapest Opus), Tomás Alvarenga on Claude Sonnet 5.5 (`personas/personas.json`).
 - Edge Function `tango`: checks the user, the AI switch, the daily limit and the monthly budget; asks the selected experts in parallel; saves every message with model, tokens and cost. Falls back to scripted replies when the AI can't be used.
