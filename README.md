@@ -14,11 +14,14 @@ webpages/     Page sources (Claude Design canvas format, .dc.html) and images
   canvas.json             Canvas layout of the five pages
   images/                 UDD campus photos (2026) and edited future versions (2030–2050)
 personas/     Persona definitions (bios, stances, draft system prompts)
+site/         The deployable static website (built from webpages/), served by Vercel
+  dc-lite.js              Tiny runtime that renders the page templates in the browser
+build_site.py Rebuilds site/ from webpages/: run `python3 build_site.py` after editing a page
 ```
 
 ## Status
 - Design mock: forms, chat replies and the news "Refresh" are simulated; nothing is saved yet.
-- Hosting for facultyaihub.com is not set up yet.
+- Hosting: Vercel serves `site/` (project root directory `site`, no build step).
 
 ## Notes
 - Campus photos: Universidad del Desarrollo. Future-year images are edited versions of those photos.

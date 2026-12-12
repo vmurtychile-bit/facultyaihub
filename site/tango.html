@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tango · facultyaihub.com</title>
+<meta name="description" content="Preferred futures for teaching entrepreneurship and innovation with AI. / Futuros preferidos para enseñar emprendimiento e innovación con IA.">
+<meta property="og:title" content="Tango · facultyaihub.com">
+<meta property="og:description" content="Preferred futures for teaching entrepreneurship and innovation with AI. / Futuros preferidos para enseñar emprendimiento e innovación con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pf{--ink:#1F2328;--paper:#FAF8F3;--surface:#F1EEE6;--line:#D9D2C2;--heading:#1B2A41;--muted:#555E69;--green:#006644;--onGreen:#FAF8F3;--udd:#005293;--gold:#9A7A45;--hdr:#1B2A41;--hdrFg:#FAF8F3}
+.pf.dark{--ink:#E6E2D8;--paper:#12161D;--surface:#1B212B;--line:#2F3744;--heading:#F3EFE6;--muted:#A3ABB8;--green:#4DB58A;--onGreen:#0B1A13;--udd:#6FA8DC;--gold:#C9A46A;--hdr:#0A0E14;--hdrFg:#F3EFE6}
+.pf a{color:var(--green)}
+.pf a:hover{color:var(--heading)}
+.pf input,.pf textarea,.pf select{font:inherit;color:var(--ink);background:var(--paper)}
+</style>
+<style>html,body{height:100%}#app{min-height:100%}#app>div{min-height:100vh}</style>
+<script src="dc-lite.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div class="pf {{themeClass}}" style="background: var(--paper); color: var(--ink); font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 17px; line-height: 1.6; min-height: 100%">
+<header style="background: var(--hdr); color: var(--hdrFg); padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
+<a href="index.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
+<nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
+<a href="index.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site1}}</a>
+<a href="tango.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site2}}</a>
+<a href="teaching-studio.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site3}}</a>
+<a href="toolkit.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
+<a href="talk.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site5}}</a>
+<div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
+<button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{isEn}}" style="{{enStyle}}">EN</button>
+</div>
+<button type="button" onClick="{{toggleTheme}}" style="background: transparent; color: var(--hdrFg); border: 1px solid var(--gold); border-radius: 4px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; cursor: pointer">{{themeLabel}}</button>
+</nav>
+</header>
+<main style="max-width: 1120px; margin: 0 auto; padding: 64px 32px 96px">
+<p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
+<h1 style="margin: 0 0 16px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
+<p style="margin: 0 0 40px; max-width: 760px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.lede}}</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<sc-for list="{{personas}}" as="p" hint-placeholder-count="3">
+<article style="border: 1px solid var(--line); border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; background: var(--paper)">
+<div style="display: flex; gap: 14px; align-items: center">
+<div aria-hidden="true" style="{{p.avatarStyle}}">{{p.initials}}</div>
+<div>
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{p.role}}</div>
+<h2 style="margin: 2px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.25; color: var(--heading)">{{p.name}}</h2>
+</div>
+</div>
+<span style="align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--muted); color: var(--muted)">{{t.synthetic}}</span>
+<p style="margin: 0; font-size: 16px">{{p.bio}}</p>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.4; color: var(--heading)">“{{p.stance}}”</p>
+<div style="font-size: 14px; color: var(--muted)"><strong style="color: var(--ink)">{{t.cares}}</strong> {{p.cares}}</div>
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.btnStyle}}">{{p.btnLabel}}</button>
+</article>
+</sc-for>
+</div>
+
+<section aria-label="Conversation" style="margin-top: 40px; background: var(--surface); border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
+<h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 30px; color: var(--heading); margin: 0">{{t.talkWith}} {{whoLabel}}</h2>
+<div role="group" aria-label="Mode" style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+<button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="{{m.style}}">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+<div role="group" aria-label="Who" style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{whos}}" as="w" hint-placeholder-count="4">
+<button type="button" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="{{w.style}}">{{w.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 15px; color: var(--muted)">{{modeHint}}</p>
+<div style="background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 180px">
+<sc-if value="{{noMsgs}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; color: var(--muted)">{{t.empty}}</p></sc-if>
+<sc-for list="{{msgs}}" as="g" hint-placeholder-count="0">
+<div style="{{g.rowStyle}}">
+<div style="{{g.bubbleStyle}}">
+<div style="font-size: 13px; font-weight: 700; color: {{g.whoColor}}">{{g.who}}</div>
+<div style="white-space: pre-line">{{g.text}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 14px; color: var(--muted); align-self: center">{{t.try}}</span>
+<sc-for list="{{starters}}" as="s" hint-placeholder-count="4">
+<button type="button" onClick="{{s.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer">{{s.label}}</button>
+</sc-for>
+</div>
+<form style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end">
+<label style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.yourMsg}}
+<textarea rows="2" value="{{draft}}" onChange="{{onDraft}}" placeholder="{{t.ph}}" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; resize: vertical"></textarea>
+</label>
+<button type="button" onClick="{{send}}" style="min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.send}}</button>
+<button type="button" onClick="{{clear}}" style="min-height: 44px; padding: 0 18px; border: 1px solid var(--heading); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.clear}}</button>
+</form>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">{{t.demoNote}}</p>
+</section>
+</main>
+<footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
+<span>facultyaihub.com · Preferred Futures · Vik Murty</span>
+<span>{{t.footer}}</span>
+</footer>
+</div>
+</template>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ dark: null, lang: 'en' }, { who: 'dean', mode: 'spar', msgs: [], turns: {}, draft: '' });
+  }
+  renderVals() {
+    var dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    var lang = this.state.lang;
+    var self = this;
+    var pill = function (on) {
+      return 'min-height: 36px; padding: 0 12px; border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
+        (on ? 'background: var(--gold); color: #12161D' : 'background: transparent; color: var(--hdrFg)');
+    };
+    var chip = function (on) {
+      return 'min-height: 44px; padding: 0 16px; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--green); ' +
+        (on ? 'background: var(--green); color: var(--onGreen)' : 'background: transparent; color: var(--green)');
+    };
+    var common = {
+      themeClass: dark ? 'dark' : '',
+      themeLabel: dark ? (lang === 'es' ? 'Modo claro' : 'Light mode') : (lang === 'es' ? 'Modo oscuro' : 'Dark mode'),
+      toggleTheme: function () { self.setState({ dark: !dark }); },
+      isEs: lang === 'es', isEn: lang === 'en',
+      esStyle: pill(lang === 'es'), enStyle: pill(lang === 'en'),
+      setEs: function () { self.setState({ lang: 'es' }); },
+      setEn: function () { self.setState({ lang: 'en' }); }
+    };
+
+    var copy = { en: {"site1": "Time Machine", "site2": "Tango", "site3": "Teaching Studio", "site4": "Tool Kit", "site5": "Talk", "eyebrow": "Tango · Synthetic experts", "h1": "It takes two to tango. Argue with three synthetic experts.", "lede": "A dean, a researcher and a practitioner, all teaching in a university. They are synthetic personas, not real people, built to represent three views you meet on every campus. Spar with them or think out loud with them.", "synthetic": "Synthetic persona", "synthShort": "synthetic", "cares": "Cares about:", "sparWith": "Spar with the", "convWith": "Talk with the", "talkWith": "Talking with", "spar": "Spar: they push back", "converse": "Converse: they build on it", "all": "All three", "allLong": "all three experts", "sparHint": "Spar mode: each expert challenges your idea from their side of campus.", "convHint": "Converse mode: each expert builds on your idea and suggests a next step.", "empty": "Pick an expert, choose a mode, and make a claim about AI in teaching.", "try": "Try:", "starters": ["We should ban AI in exams.", "AI will cut my prep time in half.", "Students no longer need to learn to write.", "I want to use AI personas in my case class."], "yourMsg": "Your claim or question", "ph": "Make a claim about AI in teaching…", "send": "Send", "clear": "Clear", "you": "You", "demoNote": "Demo: replies in this mock are scripted. On the live site each persona runs on an AI model with its bio as instructions, and is always labelled as synthetic.", "footer": "Personas on this page are synthetic and do not represent real people."}, es: {"site1": "Máquina del tiempo", "site2": "Tango", "site3": "Estudio de Enseñanza", "site4": "Caja de herramientas", "site5": "Foro", "eyebrow": "Tango · Expertos sintéticos", "h1": "Se necesitan dos para bailar tango. Debate con tres expertos sintéticos.", "lede": "Una decana, un investigador y una practicante, todos docentes universitarios. Son personas sintéticas, no reales, creadas para representar tres miradas que existen en todo campus. Debate con ellas o piensa en voz alta.", "synthetic": "Persona sintética", "synthShort": "sintética", "cares": "Le importa:", "sparWith": "Debatir con", "convWith": "Conversar con", "talkWith": "Conversando con", "spar": "Debatir: te contradicen", "converse": "Conversar: construyen sobre tu idea", "all": "Los tres", "allLong": "los tres expertos", "sparHint": "Modo debate: cada experto cuestiona tu idea desde su lugar en la universidad.", "convHint": "Modo conversación: cada experto construye sobre tu idea y sugiere un siguiente paso.", "empty": "Elige un experto, un modo y plantea una afirmación sobre la IA en la docencia.", "try": "Prueba:", "starters": ["Deberíamos prohibir la IA en los exámenes.", "La IA reducirá mi preparación a la mitad.", "Los estudiantes ya no necesitan aprender a escribir.", "Quiero usar personas de IA en mi clase de casos."], "yourMsg": "Tu afirmación o pregunta", "ph": "Plantea una afirmación sobre la IA en la docencia…", "send": "Enviar", "clear": "Limpiar", "you": "Tú", "demoNote": "Demo: en esta maqueta las respuestas están predefinidas. En el sitio real cada persona funciona con un modelo de IA usando su biografía como instrucciones, y siempre se indica que es sintética.", "footer": "Las personas de esta página son sintéticas y no representan a personas reales."} };
+    var T = copy[lang];
+
+    var P = {
+      dean: { initials: 'HR', color: '#1B2A41',
+        en: { name: 'Dr. Helena Ruiz', role: 'Dean', bio: 'Dean of a business school in Santiago. Former CFO of a regional bank, 20 years in academic leadership. Oversees 140 faculty, two accreditations and a tight budget.', stance: 'AI must be governed before it is scaled.', cares: 'accreditation, budgets, faculty workload, institutional risk.' },
+        es: { name: 'Dra. Helena Ruiz', role: 'Decana', bio: 'Decana de una escuela de negocios en Santiago. Ex gerenta de finanzas de un banco regional, 20 años en gestión académica. A cargo de 140 docentes, dos acreditaciones y un presupuesto ajustado.', stance: 'La IA debe gobernarse antes de escalarse.', cares: 'acreditación, presupuesto, carga docente, riesgo institucional.' } },
+      researcher: { initials: 'KO', color: '#005293',
+        en: { name: 'Dr. Kwame Osei', role: 'Researcher', bio: 'Learning-sciences researcher. Runs controlled studies on AI tutoring and feedback across three universities. Publishes in education and psychology journals.', stance: 'Show me the evidence. Most AI claims in education are untested.', cares: 'evidence, measurement, learning transfer, equity.' },
+        es: { name: 'Dr. Kwame Osei', role: 'Investigador', bio: 'Investigador en ciencias del aprendizaje. Dirige estudios controlados sobre tutores y retroalimentación con IA en tres universidades. Publica en revistas de educación y psicología.', stance: 'Muéstrame la evidencia. La mayoría de las promesas de la IA en educación no están probadas.', cares: 'evidencia, medición, transferencia del aprendizaje, equidad.' } },
+      practitioner: { initials: 'SL', color: '#006644',
+        en: { name: 'Prof. Sofía Lindqvist', role: 'Practitioner', bio: 'Entrepreneurship professor who teaches three different courses a week and founded two startups. Builds AI simulations and stakeholder personas for her case classes.', stance: 'Try it in class next week, then fix it.', cares: 'what works on a Wednesday night with 40 tired students.' },
+        es: { name: 'Prof. Sofía Lindqvist', role: 'Practicante', bio: 'Profesora de emprendimiento que dicta tres cursos distintos por semana y fundó dos startups. Crea simulaciones y personas de IA para sus clases de casos.', stance: 'Pruébalo en clase la próxima semana y después ajústalo.', cares: 'lo que funciona un miércoles en la noche con 40 estudiantes cansados.' } }
+    };
+    var R = {
+      dean: { spar: ['Before we talk pedagogy: who carries the risk? If an AI-graded exam is challenged, my office answers to the accreditor, not the vendor.', 'You are assuming faculty have time to redesign. Most of mine teach three courses. Any change that adds work will quietly fail.', 'Show me the cost per student. A pilot that only works with one enthusiastic professor is not a strategy.'],
+              converse: ['I can support that if we start small: one program, one semester, and a clear AI policy students sign on day one.', 'Good idea. I would pair it with workload credit, so the people who build this are not doing it on weekends.', 'Let us write it up for the curriculum committee and frame it around learning outcomes, not tools.'] },
+      researcher: { spar: ['What is your evidence? Most studies of AI in classrooms are short, self-reported and run by enthusiasts.', 'Careful: students feeling they learned more is not the same as learning more. Measure transfer weeks later.', 'That claim needs a comparison group. Otherwise you are measuring novelty, not the method.'],
+                    converse: ['Interesting. You could test it with two sections, one with AI personas and one without, and the same final case.', 'From the learning sciences: retrieval practice and feedback matter most. AI helps if it increases both.', 'Add a short pre and post measure and one graded task, and you could publish what you find.'] },
+      practitioner: { spar: ['Bans do not survive contact with students. They will use it anyway, so I would rather design for it.', 'In my experience prep does not shrink, it moves: less writing, more checking. Plan for that.', 'Sounds great on paper. Try it with 40 tired students on a Wednesday night and tell me what is left.'],
+                      converse: ['I do something similar: students pitch to an AI CFO persona before they pitch to me. It sharpens them fast.', 'Start with one session, not the whole course. Keep what works, cut what does not, repeat next week.', 'Ask students to hand in the AI transcript with the work, and grade the judgment, not just the answer.'] }
+    };
+    var order = ['dean', 'researcher', 'practitioner'];
+    var who = this.state.who, mode = this.state.mode;
+    var personas = order.map(function (k) {
+      var d = P[k], L = d[lang], on = who === k;
+      return { initials: d.initials, name: L.name, role: L.role, bio: L.bio, stance: L.stance, cares: L.cares, on: on,
+        avatarStyle: 'width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #FAF8F3; background: ' + d.color,
+        btnLabel: (mode === 'spar' ? T.sparWith : T.convWith) + ' ' + L.role.toLowerCase(),
+        btnStyle: chip(on) + '; margin-top: auto',
+        pick: function () { self.setState({ who: k }); } };
+    });
+    var whos = order.concat(['all']).map(function (k) {
+      return { label: k === 'all' ? T.all : P[k][lang].role, on: who === k, style: chip(who === k), pick: function () { self.setState({ who: k }); } };
+    });
+    var modes = ['spar', 'converse'].map(function (k) {
+      return { label: k === 'spar' ? T.spar : T.converse, on: mode === k, style: chip(mode === k), pick: function () { self.setState({ mode: k }); } };
+    });
+    var whoLabel = who === 'all' ? T.allLong : P[who][lang].name;
+    var sendText = function (text) {
+      text = (text || '').trim();
+      if (!text) return;
+      var msgs = self.state.msgs.concat([{ from: 'you', text: text }]);
+      var turns = Object.assign({}, self.state.turns);
+      (who === 'all' ? order : [who]).forEach(function (k) {
+        var bank = R[k][mode], n = turns[k + mode] || 0;
+        msgs.push({ from: k, text: bank[n % bank.length] });
+        turns[k + mode] = n + 1;
+      });
+      self.setState({ msgs: msgs, turns: turns, draft: '' });
+    };
+    var msgs = this.state.msgs.map(function (m) {
+      var you = m.from === 'you';
+      var d = you ? null : P[m.from];
+      return { text: m.text, who: you ? T.you : d[lang].name + ' · ' + d[lang].role + ' (' + T.synthShort + ')',
+        whoColor: you ? 'var(--green)' : d.color === '#1B2A41' ? 'var(--heading)' : d.color === '#005293' ? 'var(--udd)' : 'var(--green)',
+        rowStyle: 'display: flex; justify-content: ' + (you ? 'flex-end' : 'flex-start'),
+        bubbleStyle: 'max-width: 78%; padding: 10px 14px; border-radius: 8px; ' + (you ? 'background: var(--surface); border: 1px solid var(--line)' : 'background: var(--paper); border: 1px solid var(--line); border-left: 3px solid ' + (d.color === '#1B2A41' ? 'var(--heading)' : d.color === '#005293' ? 'var(--udd)' : 'var(--green)')) };
+    });
+    var starters = T.starters.map(function (s) { return { label: s, pick: function () { sendText(s); } }; });
+
+    return Object.assign(common, { t: T }, { personas: personas, whos: whos, modes: modes, whoLabel: whoLabel, msgs: msgs, noMsgs: msgs.length === 0,
+      modeHint: mode === 'spar' ? T.sparHint : T.convHint, starters: starters, draft: this.state.draft,
+      onDraft: function (e) { self.setState({ draft: e.target.value }); },
+      send: function () { sendText(self.state.draft); },
+      clear: function () { self.setState({ msgs: [], turns: {} }); } });
+  }
+}
+DCLite.mount(Component, document.getElementById('tpl'), document.getElementById('app'), {"dark": false});
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaching Studio · facultyaihub.com</title>
+<meta name="description" content="Preferred futures for teaching entrepreneurship and innovation with AI. / Futuros preferidos para enseñar emprendimiento e innovación con IA.">
+<meta property="og:title" content="Teaching Studio · facultyaihub.com">
+<meta property="og:description" content="Preferred futures for teaching entrepreneurship and innovation with AI. / Futuros preferidos para enseñar emprendimiento e innovación con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pf{--ink:#1F2328;--paper:#FAF8F3;--surface:#F1EEE6;--line:#D9D2C2;--heading:#1B2A41;--muted:#555E69;--green:#006644;--onGreen:#FAF8F3;--udd:#005293;--gold:#9A7A45;--hdr:#1B2A41;--hdrFg:#FAF8F3}
+.pf.dark{--ink:#E6E2D8;--paper:#12161D;--surface:#1B212B;--line:#2F3744;--heading:#F3EFE6;--muted:#A3ABB8;--green:#4DB58A;--onGreen:#0B1A13;--udd:#6FA8DC;--gold:#C9A46A;--hdr:#0A0E14;--hdrFg:#F3EFE6}
+.pf a{color:var(--green)}
+.pf a:hover{color:var(--heading)}
+.pf input,.pf textarea,.pf select{font:inherit;color:var(--ink);background:var(--paper)}
+</style>
+<style>html,body{height:100%}#app{min-height:100%}#app>div{min-height:100vh}</style>
+<script src="dc-lite.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div class="pf {{themeClass}}" style="background: var(--paper); color: var(--ink); font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 17px; line-height: 1.6; min-height: 100%">
+<header style="background: var(--hdr); color: var(--hdrFg); padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
+<a href="index.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
+<nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
+<a href="index.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site1}}</a>
+<a href="tango.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
+<a href="teaching-studio.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site3}}</a>
+<a href="toolkit.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
+<a href="talk.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site5}}</a>
+<div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
+<button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{isEn}}" style="{{enStyle}}">EN</button>
+</div>
+<button type="button" onClick="{{toggleTheme}}" style="background: transparent; color: var(--hdrFg); border: 1px solid var(--gold); border-radius: 4px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; cursor: pointer">{{themeLabel}}</button>
+</nav>
+</header>
+<main style="max-width: 1120px; margin: 0 auto; padding: 64px 32px 96px">
+<p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
+<h1 style="margin: 0 0 16px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
+<p style="margin: 0 0 40px; max-width: 760px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.lede}}</p>
+<div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.10)">
+<div style="background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #E0645A"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #E9B949"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #5FB560"></span></span>
+<span style="flex: 1; min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 2px 14px; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">vibe-teaching-studio.ai.studio</span>
+</div>
+<div style="background: #0F1B2D; color: #F3EFE6; padding: 72px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px">
+<div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #9FD6C2">VIBE Teaching Studio · Pilot</div>
+<div style="max-width: 760px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 40px; line-height: 1.2">From learning objectives to dynamic learning experiences.</div>
+<div style="font-size: 20px; color: #C9D3E0">Teachers VIBE to design. Students VIBE to learn.</div>
+<p style="margin: 0; max-width: 640px; font-size: 17px; color: #AEB9C8">An adaptive AI simulation studio where educators design experiential cases and students learn through consequential decision-making.</p>
+<a href="https://vibe-teaching-studio.ai.studio/" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; background: #4DB58A; color: #0B1A13; border-radius: 4px; text-decoration: none; font-weight: 700">{{t.open}}</a>
+</div>
+</div>
+<p style="margin: 14px 0 0; font-size: 14px; color: var(--muted)">{{t.note}}</p>
+<div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<div style="background: var(--surface); border-radius: 8px; padding: 22px"><div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{t.s1}}</div><p style="margin: 6px 0 0">{{t.s1b}}</p></div>
+<div style="background: var(--surface); border-radius: 8px; padding: 22px"><div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{t.s2}}</div><p style="margin: 6px 0 0">{{t.s2b}}</p></div>
+<div style="background: var(--surface); border-radius: 8px; padding: 22px"><div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{t.s3}}</div><p style="margin: 6px 0 0">{{t.s3b}}</p></div>
+</div>
+</main>
+<footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
+<span>facultyaihub.com · Preferred Futures · Vik Murty</span>
+<span>{{t.footer}}</span>
+</footer>
+</div>
+</template>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ dark: null, lang: 'en' }, {});
+  }
+  renderVals() {
+    var dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    var lang = this.state.lang;
+    var self = this;
+    var pill = function (on) {
+      return 'min-height: 36px; padding: 0 12px; border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
+        (on ? 'background: var(--gold); color: #12161D' : 'background: transparent; color: var(--hdrFg)');
+    };
+    var chip = function (on) {
+      return 'min-height: 44px; padding: 0 16px; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--green); ' +
+        (on ? 'background: var(--green); color: var(--onGreen)' : 'background: transparent; color: var(--green)');
+    };
+    var common = {
+      themeClass: dark ? 'dark' : '',
+      themeLabel: dark ? (lang === 'es' ? 'Modo claro' : 'Light mode') : (lang === 'es' ? 'Modo oscuro' : 'Dark mode'),
+      toggleTheme: function () { self.setState({ dark: !dark }); },
+      isEs: lang === 'es', isEn: lang === 'en',
+      esStyle: pill(lang === 'es'), enStyle: pill(lang === 'en'),
+      setEs: function () { self.setState({ lang: 'es' }); },
+      setEn: function () { self.setState({ lang: 'en' }); }
+    };
+
+    var copy = { en: {"site1": "Time Machine", "site2": "Tango", "site3": "Teaching Studio", "site4": "Tool Kit", "site5": "Talk", "eyebrow": "Teaching Studio", "h1": "Design a living case in the VIBE Teaching Studio", "lede": "Turn your learning objectives into an AI simulation your students play through, with decisions that have consequences.", "open": "Open the Teaching Studio", "note": "The studio opens in a new tab. On the live site it can run inside this page if the app allows embedding.", "s1": "1 · Start from objectives", "s1b": "Paste the learning objectives of a session or a whole course.", "s2": "2 · Design the case", "s2b": "The studio drafts an experiential case with stakeholders, data and decision points that you edit.", "s3": "3 · Students decide", "s3b": "Students play the case; each decision changes what happens next, and you review their reasoning.", "footer": "VIBE Teaching Studio is a separate app; this page links to it."}, es: {"site1": "Máquina del tiempo", "site2": "Tango", "site3": "Estudio de Enseñanza", "site4": "Caja de herramientas", "site5": "Foro", "eyebrow": "Estudio de Enseñanza", "h1": "Diseña un caso vivo en el VIBE Teaching Studio", "lede": "Convierte tus objetivos de aprendizaje en una simulación con IA que tus estudiantes recorren, con decisiones que tienen consecuencias.", "open": "Abrir el Teaching Studio", "note": "El estudio se abre en una pestaña nueva. En el sitio real puede funcionar dentro de esta página si la aplicación lo permite.", "s1": "1 · Parte de los objetivos", "s1b": "Pega los objetivos de aprendizaje de una sesión o de todo un curso.", "s2": "2 · Diseña el caso", "s2b": "El estudio redacta un caso experiencial con stakeholders, datos y puntos de decisión que tú editas.", "s3": "3 · Los estudiantes deciden", "s3b": "Los estudiantes juegan el caso; cada decisión cambia lo que sigue, y tú revisas su razonamiento.", "footer": "VIBE Teaching Studio es una aplicación aparte; esta página enlaza a ella."} };
+    var T = copy[lang];
+
+    return Object.assign(common, { t: T }, {});
+  }
+}
+DCLite.mount(Component, document.getElementById('tpl'), document.getElementById('app'), {"dark": false});
+</script>
+</body>
+</html>
