@@ -18,8 +18,11 @@ webpages/        Page sources (Claude Design canvas format, .dc.html) and images
 personas/        Persona definitions (bios, stances, draft system prompts) and headshots
 site/            The deployable static website (built from webpages/), served by Vercel
   dc-lite.js              Tiny runtime that renders the page templates in the browser
-supabase/        Backend: database migrations, Edge Functions (AI), local config
-docs/            Architecture and roadmap
+src/             App code written by hand: account and admin pages, shared JS and CSS (copied into site/)
+supabase/        Backend: database migrations and tests, Edge Functions (AI), sign-in settings
+tests/           End-to-end checks through the public API
+scripts/         Maintenance scripts
+docs/            Architecture, roadmap, operations
 build_site.py    Rebuilds site/ from webpages/
 CONTRIBUTING.md  Branches, releases, how to go back to a previous version
 CHANGELOG.md     What changed in each version

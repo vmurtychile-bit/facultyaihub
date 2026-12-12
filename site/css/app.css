@@ -1,0 +1,75 @@
+/* Styles for the account widget and the account/admin pages.
+   Colors and fonts follow Vik's page design (.pf variables in webpages/*.dc.html). */
+
+:root {
+  --ink: #1F2328; --paper: #FAF8F3; --surface: #F1EEE6; --line: #D9D2C2;
+  --heading: #1B2A41; --muted: #555E69; --green: #006644; --onGreen: #FAF8F3;
+  --udd: #005293; --gold: #9A7A45; --hdr: #1B2A41; --hdrFg: #FAF8F3; --error: #A4262C;
+}
+
+/* Account widget, shown on every page */
+.fah-account-widget {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  display: flex; gap: 8px;
+  font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px;
+}
+.fah-account-widget a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  background: var(--hdr); color: var(--hdrFg); border: 1px solid var(--gold); border-radius: 20px;
+  text-decoration: none; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.fah-account-widget a:hover, .fah-account-widget a:focus-visible { background: var(--green); }
+
+/* Account and admin pages */
+.fah-page { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
+  font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+.fah-header { background: var(--hdr); color: var(--hdrFg); padding: 16px 40px;
+  display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.fah-header a { color: var(--hdrFg); text-decoration: none; }
+.fah-brand { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; }
+.fah-lang { display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden; }
+.fah-lang button { min-height: 36px; padding: 0 12px; border: none; font: inherit; font-size: 14px;
+  font-weight: 600; cursor: pointer; background: transparent; color: var(--hdrFg); }
+.fah-lang button[aria-pressed="true"] { background: var(--gold); color: #12161D; }
+.fah-main { max-width: 960px; margin: 0 auto; padding: 48px 24px 96px; }
+.fah-main h1 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 34px;
+  color: var(--heading); margin: 0 0 8px; }
+.fah-main h2 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 24px;
+  color: var(--heading); margin: 40px 0 12px; }
+.fah-lede { color: var(--muted); margin: 0 0 32px; }
+.fah-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 24px; max-width: 460px; }
+.fah-card.wide { max-width: none; }
+.fah-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.fah-tabs button { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--green);
+  background: transparent; color: var(--green); font: inherit; font-weight: 600; cursor: pointer; }
+.fah-tabs button[aria-selected="true"] { background: var(--green); color: var(--onGreen); }
+.fah-form { display: grid; gap: 14px; }
+.fah-form label { display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
+.fah-form input, .fah-form select {
+  font: inherit; font-weight: 400; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 4px; min-height: 44px; padding: 0 12px; }
+.fah-hint { font-size: 14px; color: var(--muted); font-weight: 400; }
+.fah-btn { min-height: 44px; padding: 0 20px; border: none; border-radius: 4px; background: var(--green);
+  color: var(--onGreen); font: inherit; font-weight: 700; cursor: pointer; justify-self: start; }
+.fah-btn.secondary { background: transparent; color: var(--heading); border: 1px solid var(--line); }
+.fah-btn:disabled { opacity: 0.6; cursor: wait; }
+.fah-msg { margin: 12px 0 0; padding: 10px 14px; border-radius: 4px; border-left: 3px solid var(--green);
+  background: var(--paper); }
+.fah-msg.error { border-left-color: var(--error); color: var(--error); }
+.fah-msg:empty { display: none; }
+.fah-badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 3px; border: 1px solid var(--gold); color: var(--gold); }
+.fah-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.fah-table th, .fah-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.fah-table th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+.fah-table select { font: inherit; min-height: 36px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.fah-table-wrap { overflow-x: auto; }
+.fah-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; }
+.fah-check { display: flex !important; grid-auto-flow: column; align-items: center; gap: 8px; }
+.fah-check input { min-height: auto; width: 20px; height: 20px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .fah-header { padding: 14px 20px; }
+  .fah-main { padding: 32px 16px 96px; }
+}
