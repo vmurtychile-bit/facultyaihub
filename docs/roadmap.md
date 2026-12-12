@@ -9,22 +9,25 @@ Everything is built on the `develop` branch and published together to `main` as 
 - [x] Persona names: Marisol Echeverría-Hale, Tomás Alvarenga, Valentina Moreau
 
 ## 1. Accounts and access
-- [ ] Supabase account and project `facultyaihub` (region São Paulo), created by the project owner
-- [ ] Link the repo to the Supabase project (CLI)
+- [x] Supabase project `facultyaihub` (São Paulo), organization "cbecar proyectos" on the Pro plan (daily backups, never pauses)
+- [x] Repo linked to the Supabase project (CLI); see `docs/operations.md`
 - [ ] Anthropic API key from the Claude Console (Max plan credits), with a monthly spend limit
-- [ ] Image generation provider chosen and its API key
-- [ ] Email sending for sign-up confirmation (custom SMTP, e.g. Resend free plan)
+- [ ] Image generation provider chosen and its API key (Claude can't generate images; candidates: Mistral, FLUX)
+- [ ] Email sending for sign-up confirmation (custom SMTP, e.g. Resend free plan): **required before public sign-up** (sign-up is closed until then)
 - [ ] CAPTCHA for sign-up (Cloudflare Turnstile, free)
-- [ ] GitHub: Admin role for the collaborator (repo secrets, branch protection)
-- [ ] Vercel: allow collaborators to open preview deployments (Deployment Protection)
+- [ ] GitHub: ruleset "protect-main" (pull request required, no force push, no deletion). Admin role for collaborators doesn't exist on personal repos; backups come from Supabase Pro
+- [ ] Vercel: Vercel Authentication off for the project, so collaborators can open preview deployments
 
 ## 2. Users and roles
-- [ ] Migration: `profiles` table with role `superadmin` / `admin` / `user` (default `user`)
-- [ ] Row Level Security: users see their own profile, can't change their role
-- [ ] Global settings table: AI on/off, daily limits, monthly budget
-- [ ] Log-in / sign-up / log-out UI on every page
-- [ ] Assign the two superadmins
-- [ ] Simple admin page: list users, change roles (superadmin only), see usage
+- [x] Migration: `profiles` table with role `superadmin` / `admin` / `user` (default `user`)
+- [x] Row Level Security: users see their own profile, can't change their role; only superadmins change roles
+- [x] Global settings table: AI on/off, daily limits, monthly budget
+- [x] Tests: database rules (`supabase/tests/roles_test.sql`) and public API (`tests/auth-flow.test.mjs`)
+- [x] Account page: sign in, create account, reset and change password, edit name
+- [x] Account button on every page
+- [x] Admin page: list users, change roles (superadmin only), global settings
+- [x] Assign the two superadmins (created confirmed, initial passwords set by the owners)
+- [ ] Usage panel in the admin page (after Tango with AI)
 
 ## 3. Tango experts with AI
 - [ ] `personas/personas.json`: single source for bios, stances, prompts and scripted replies
@@ -41,11 +44,10 @@ Everything is built on the `develop` branch and published together to `main` as 
 ## 5. Content and design (page by page, following Vik's mockup)
 - [ ] Time Machine: fill in `[PERSONA NAME]` and backstory placeholders
 - [ ] Replace classroom photos with fictional people
-- [ ] Design pass: Time Machine, Tango, Teaching Studio, Tool Kit, Talk
+- [ ] Design pass: Time Machine, Tango, Teaching Studio, Tool Kit, Talk, account and admin pages
+- [ ] Move the account button into each page's header
 
 ## 6. Before publishing v0.2.0
 - [ ] Privacy notice and terms of use (Chile's data protection law, Ley 21.719)
-- [ ] Weekly database backup (free plan has no downloadable backups)
-- [ ] Keep-alive so the free Supabase project doesn't pause after 7 idle days
 - [ ] Test the whole flow on the `develop` preview
 - [ ] Release PR `develop` → `main`, tag `v0.2.0`

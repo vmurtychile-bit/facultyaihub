@@ -38,6 +38,8 @@ python3 build_site.py
 ```
 
 Don't edit files in `site/` by hand: the next build overwrites them.
+App code that isn't part of Vik's designs (account, admin, AI) lives in `src/` and is copied into `site/` by the same build.
+Backend tasks (migrations, tests, credentials) are in [docs/operations.md](docs/operations.md).
 
 ## Secrets
 
