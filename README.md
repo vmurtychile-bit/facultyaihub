@@ -2,10 +2,12 @@
 
 A bilingual (Spanish/English) site for professors who teach entrepreneurship and innovation, exploring preferred futures for teaching with AI. Built by Vik Murty as a DBA Preferred Futures project.
 
+Live at https://facultyaihub.com (also https://facultyaihub.vercel.app).
+
 ## Structure
 
 ```
-webpages/     Page sources (Claude Design canvas format, .dc.html) and images
+webpages/        Page sources (Claude Design canvas format, .dc.html) and images
   TimeMachine.dc.html     Timeline 2026–2050, campus views, forecasts, visions, dialogue
   Tango.dc.html           Spar or converse with three synthetic experts
   TeachingStudio.dc.html  Link-out to the VIBE Teaching Studio
@@ -13,17 +15,45 @@ webpages/     Page sources (Claude Design canvas format, .dc.html) and images
   Talk.dc.html            Forum on AI in education
   canvas.json             Canvas layout of the five pages
   images/                 UDD campus photos (2026) and edited future versions (2030–2050)
-personas/     Persona definitions (bios, stances, draft system prompts)
-site/         The deployable static website (built from webpages/), served by Vercel
+personas/        Persona definitions (bios, stances, draft system prompts) and headshots
+site/            The deployable static website (built from webpages/), served by Vercel
   dc-lite.js              Tiny runtime that renders the page templates in the browser
-build_site.py Rebuilds site/ from webpages/: run `python3 build_site.py` after editing a page
+src/             App code written by hand: account and admin pages, shared JS and CSS (copied into site/)
+supabase/        Backend: database migrations and tests, Edge Functions (AI), sign-in settings
+tests/           End-to-end checks through the public API
+scripts/         Maintenance scripts
+docs/            Architecture, roadmap, operations
+build_site.py    Rebuilds site/ from webpages/
+CONTRIBUTING.md  Branches, releases, how to go back to a previous version
+CHANGELOG.md     What changed in each version
 ```
+
+## Run it locally
+
+Requirements: Python 3.
+
+```
+python3 build_site.py              # rebuild site/ after editing a page in webpages/
+python3 -m http.server 3000 -d site
+```
+
+Then open http://localhost:3000.
+
+## How changes get published
+1. Create a branch from `develop`, open a Pull Request into `develop`.
+2. When a set of changes is ready, a release Pull Request `develop` → `main` publishes it to facultyaihub.com within a few minutes.
+3. Each release is tagged (`v0.1.0`, `v0.2.0`, …) and listed in `CHANGELOG.md`.
+
+Details, and how to undo a change or a release, in [CONTRIBUTING.md](CONTRIBUTING.md). How the site, Supabase and the AI connect: [docs/architecture.md](docs/architecture.md). What's next: [docs/roadmap.md](docs/roadmap.md).
+
+Secret keys (AI, database) are never committed: they live in Supabase Edge Function secrets.
 
 ## Status
 - Design mock: forms, chat replies and the news "Refresh" are simulated; nothing is saved yet.
+- In progress (branch `develop`): user accounts and roles, Tango experts on Claude, Time Machine image creator.
 - Hosting: Vercel serves `site/` (project root directory `site`, no build step).
 
 ## Notes
 - Campus photos: Universidad del Desarrollo. Future-year images are edited versions of those photos.
-- Classroom photos show identifiable students: get consent or blur faces before any public release.
+- Classroom photos show identifiable students: they will be replaced with images of fictional people before release.
 - Tango personas are synthetic and must always be labelled as such.

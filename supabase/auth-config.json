@@ -1,0 +1,13 @@
+{
+  "_comment": "Sign-in settings for the hosted Supabase project. Apply with: node scripts/apply-auth-config.mjs",
+  "site_url": "https://facultyaihub.com",
+  "uri_allow_list": "https://facultyaihub.com/**,https://www.facultyaihub.com/**,https://facultyaihub.vercel.app/**,https://*-udd-test.vercel.app/**,http://localhost:3000/**",
+  "_signup_note": "Closed until custom SMTP is configured. When opening, also set SIGNUP_OPEN = true in src/js/config.js.",
+  "disable_signup": true,
+  "external_email_enabled": true,
+  "mailer_autoconfirm": false,
+  "mailer_secure_email_change_enabled": true,
+  "external_anonymous_users_enabled": false,
+  "password_min_length": 8,
+  "password_required_characters": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789"
+}

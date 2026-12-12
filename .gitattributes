@@ -1,0 +1,7 @@
+# Same line endings on Windows and Mac, so diffs only show real changes.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
