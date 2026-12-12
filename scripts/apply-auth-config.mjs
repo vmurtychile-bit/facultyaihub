@@ -17,7 +17,8 @@ if (!token) {
 
 const file = new URL('../supabase/auth-config.json', import.meta.url);
 const config = JSON.parse(await readFile(file, 'utf8'));
-delete config._comment;
+// Keys starting with "_" are notes for people, not settings.
+for (const key of Object.keys(config)) if (key.startsWith('_')) delete config[key];
 
 const url = `https://api.supabase.com/v1/projects/${PROJECT_REF}/config/auth`;
 const res = await fetch(url, {

@@ -13,6 +13,7 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 - Global settings (AI on/off, daily limits, monthly budget) editable by superadmins.
 - Admin page (`/admin`): user list with roles, global settings.
 - Account button on every page.
+- Public sign-up temporarily closed (notice on the account page) until a custom email server is configured.
 - Database migrations, SQL tests, end-to-end API tests, `docs/operations.md`.
 
 ### Changed

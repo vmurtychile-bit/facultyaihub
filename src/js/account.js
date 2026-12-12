@@ -1,6 +1,7 @@
 // Account page: sign in, create an account, reset the password, edit the profile.
 
 import { supabase, getSession, getMyProfile, isAdminRole, cameFromRecoveryLink } from './supabase.js';
+import { SIGNUP_OPEN } from './config.js';
 import { translator } from './i18n.js';
 import { setupPage, showMessage, withBusy } from './ui.js';
 
@@ -21,6 +22,7 @@ const DICT = {
     errInvalid: 'Email or password is incorrect.', errUnconfirmed: 'Confirm your email first: check your inbox.',
     errWeak: 'Use at least 8 characters, with letters and numbers.', errExists: 'That email already has an account. Sign in instead.',
     errRate: 'Too many attempts. Wait a few minutes and try again.', errGeneric: 'Something went wrong. Try again.',
+    signupClosed: 'New accounts open soon. For now, only the project team can sign in.',
   },
   es: {
     pageTitle: 'Cuenta · facultyaihub.com',
@@ -38,6 +40,7 @@ const DICT = {
     errInvalid: 'El correo o la contraseña no son correctos.', errUnconfirmed: 'Primero confirma tu correo: revisa tu bandeja de entrada.',
     errWeak: 'Usa al menos 8 caracteres, con letras y números.', errExists: 'Ese correo ya tiene una cuenta. Inicia sesión.',
     errRate: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', errGeneric: 'Algo salió mal. Inténtalo de nuevo.',
+    signupClosed: 'Pronto se abrirá el registro de cuentas nuevas. Por ahora solo el equipo del proyecto puede iniciar sesión.',
   },
 };
 const t = translator(DICT);
@@ -58,6 +61,7 @@ function friendly(error) {
   if (code === 'weak_password' || msg.includes('password should')) return t('errWeak');
   if (code === 'user_already_exists' || msg.includes('already registered')) return t('errExists');
   if (code.includes('rate_limit') || error?.status === 429) return t('errRate');
+  if (code === 'signup_disabled' || msg.includes('signups not allowed')) return t('signupClosed');
   return t('errGeneric');
 }
 
@@ -65,6 +69,8 @@ function friendly(error) {
 function selectTab(name) {
   sections.out.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   sections.out.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+  if (name === 'signup' && !SIGNUP_OPEN) document.getElementById('form-signup').hidden = true;
+  document.getElementById('signup-closed').hidden = !(name === 'signup' && !SIGNUP_OPEN);
   showMessage(sections.out, '');
 }
 sections.out.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));

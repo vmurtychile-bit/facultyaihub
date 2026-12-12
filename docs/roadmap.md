@@ -13,7 +13,7 @@ Everything is built on the `develop` branch and published together to `main` as 
 - [x] Repo linked to the Supabase project (CLI); see `docs/operations.md`
 - [ ] Anthropic API key from the Claude Console (Max plan credits), with a monthly spend limit
 - [ ] Image generation provider chosen and its API key (Claude can't generate images; candidates: Mistral, FLUX)
-- [ ] Email sending for sign-up confirmation (custom SMTP, e.g. Resend free plan): **required before public sign-up**
+- [ ] Email sending for sign-up confirmation (custom SMTP, e.g. Resend free plan): **required before public sign-up** (sign-up is closed until then)
 - [ ] CAPTCHA for sign-up (Cloudflare Turnstile, free)
 - [ ] GitHub: ruleset "protect-main" (pull request required, no force push, no deletion). Admin role for collaborators doesn't exist on personal repos; backups come from Supabase Pro
 - [ ] Vercel: Vercel Authentication off for the project, so collaborators can open preview deployments

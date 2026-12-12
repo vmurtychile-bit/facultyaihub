@@ -67,3 +67,5 @@ The database never allows removing the last superadmin.
 - **Email:** until a custom SMTP server is configured, Supabase only sends confirmation and password-reset
   emails to members of the Supabase organization, at most 2 per hour. Public sign-up needs custom SMTP first
   (see `docs/roadmap.md`).
+- **Sign-up is closed for now** (`disable_signup: true` in `supabase/auth-config.json` and `SIGNUP_OPEN = false` in`n  `src/js/config.js`). The account page shows a notice instead of the form. To open it: configure SMTP, set both
+  values, apply the config and rebuild the site.
