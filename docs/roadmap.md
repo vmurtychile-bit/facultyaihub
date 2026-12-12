@@ -15,8 +15,8 @@ Everything is built on the `develop` branch and published together to `main` as 
 - [ ] Image generation provider chosen and its API key (Claude can't generate images; candidates: Mistral, FLUX)
 - [ ] Email sending for sign-up confirmation (custom SMTP, e.g. Resend free plan): **required before public sign-up**
 - [ ] CAPTCHA for sign-up (Cloudflare Turnstile, free)
-- [ ] GitHub: Admin role for the collaborator (repo secrets, branch protection)
-- [ ] Vercel: allow collaborators to open preview deployments (Deployment Protection)
+- [ ] GitHub: ruleset "protect-main" (pull request required, no force push, no deletion). Admin role for collaborators doesn't exist on personal repos; backups come from Supabase Pro
+- [ ] Vercel: Vercel Authentication off for the project, so collaborators can open preview deployments
 
 ## 2. Users and roles
 - [x] Migration: `profiles` table with role `superadmin` / `admin` / `user` (default `user`)
@@ -26,7 +26,7 @@ Everything is built on the `develop` branch and published together to `main` as 
 - [x] Account page: sign in, create account, reset and change password, edit name
 - [x] Account button on every page
 - [x] Admin page: list users, change roles (superadmin only), global settings
-- [ ] Assign the two superadmins
+- [x] Assign the two superadmins (created confirmed, initial passwords set by the owners)
 - [ ] Usage panel in the admin page (after Tango with AI)
 
 ## 3. Tango experts with AI
