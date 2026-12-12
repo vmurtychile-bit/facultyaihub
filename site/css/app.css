@@ -73,3 +73,10 @@
   .fah-header { padding: 14px 20px; }
   .fah-main { padding: 32px 16px 96px; }
 }
+
+/* Conversation thread (history page) */
+.fah-thread { display: flex; flex-direction: column; gap: 12px; }
+.fah-bubble { max-width: 80%; padding: 10px 14px; border-radius: 8px; background: var(--paper);
+  border: 1px solid var(--line); border-left: 3px solid var(--udd); white-space: pre-line; }
+.fah-bubble.you { align-self: flex-end; background: var(--surface); border-left: 1px solid var(--line); }
+.fah-bubble-who { font-size: 13px; font-weight: 700; color: var(--heading); margin-bottom: 2px; }
