@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tool Kit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pf{--ink:#1F2328;--paper:#FAF8F3;--surface:#F1EEE6;--line:#D9D2C2;--heading:#1B2A41;--muted:#555E69;--green:#006644;--onGreen:#FAF8F3;--udd:#005293;--gold:#9A7A45;--hdr:#1B2A41;--hdrFg:#FAF8F3}
+.pf.dark{--ink:#E6E2D8;--paper:#12161D;--surface:#1B212B;--line:#2F3744;--heading:#F3EFE6;--muted:#A3ABB8;--green:#4DB58A;--onGreen:#0B1A13;--udd:#6FA8DC;--gold:#C9A46A;--hdr:#0A0E14;--hdrFg:#F3EFE6}
+.pf a{color:var(--green)}
+.pf a:hover{color:var(--heading)}
+.pf input,.pf textarea,.pf select{font:inherit;color:var(--ink);background:var(--paper)}
+</style>
+</helmet>
+<div class="pf {{themeClass}}" style="background: var(--paper); color: var(--ink); font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 17px; line-height: 1.6; min-height: 100%">
+<header style="background: var(--hdr); color: var(--hdrFg); padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
+<a href="TimeMachine.dc.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
+<nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
+<a href="TimeMachine.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site1}}</a>
+<a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
+<a href="TeachingStudio.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site3}}</a>
+<a href="ToolKit.dc.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site4}}</a>
+<a href="Talk.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site5}}</a>
+<div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
+<button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{isEn}}" style="{{enStyle}}">EN</button>
+</div>
+<button type="button" onClick="{{toggleTheme}}" style="background: transparent; color: var(--hdrFg); border: 1px solid var(--gold); border-radius: 4px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; cursor: pointer">{{themeLabel}}</button>
+</nav>
+</header>
+<main style="max-width: 1120px; margin: 0 auto; padding: 64px 32px 96px">
+<p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
+<h1 style="margin: 0 0 16px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
+<p style="margin: 0 0 40px; max-width: 760px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.lede}}</p>
+
+<section id="resources" style="padding-top: 28px; border-top: 1px solid var(--gold)">
+<p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">01</p>
+<h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 30px; color: var(--heading)">{{t.resH}}</h2>
+<div style="margin-top: 16px; border: 1px dashed var(--line); border-radius: 8px; padding: 40px 24px; text-align: center; color: var(--muted)">{{t.resEmpty}}</div>
+</section>
+
+<section id="news" style="margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--gold)">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; justify-content: space-between">
+<div>
+<p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">02</p>
+<h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 30px; color: var(--heading)">{{t.newsH}}</h2>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+<span style="font-size: 14px; color: var(--muted)">{{checkedText}}</span>
+<button type="button" onClick="{{refresh}}" style="min-height: 44px; padding: 0 18px; border: 1px solid var(--heading); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.refresh}}</button>
+</div>
+</div>
+<p style="margin: 8px 0 20px; max-width: 760px; font-size: 15px; color: var(--muted)">{{t.newsHow}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<sc-for list="{{news}}" as="n" hint-placeholder-count="3">
+<article style="border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{n.rank}} · {{n.source}}</div>
+<div style="font-size: 13px; color: var(--muted)">{{n.date}}</div>
+<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 20px; line-height: 1.3; color: var(--heading)">{{n.title}}</h3>
+<p style="margin: 0; font-size: 16px">{{n.summary}}</p>
+<a href="{{n.url}}" style="margin-top: auto; font-weight: 600">{{t.read}}</a>
+</article>
+</sc-for>
+</div>
+</section>
+
+<section id="recommended" style="margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--gold)">
+<p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">03</p>
+<h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 30px; color: var(--heading)">{{t.affH}}</h2>
+<p style="margin: 8px 0 20px; max-width: 760px; padding: 12px 16px; background: var(--surface); border-radius: 6px; font-size: 15px"><strong>{{t.discH}}</strong> {{t.disc}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<article style="border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">[CATEGORY]</div>
+<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 20px; color: var(--heading)">[TOOL NAME]</h3>
+<p style="margin: 0; font-size: 16px">[Why you recommend it, and how you use it in class.]</p>
+<a href="#recommended" style="margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 4px; background: var(--green); color: var(--onGreen); text-decoration: none; font-weight: 600">[AFFILIATE LINK]</a>
+</article>
+<article style="border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">[CATEGORY]</div>
+<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 20px; color: var(--heading)">[TOOL NAME]</h3>
+<p style="margin: 0; font-size: 16px">[Why you recommend it, and how you use it in class.]</p>
+<a href="#recommended" style="margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 4px; background: var(--green); color: var(--onGreen); text-decoration: none; font-weight: 600">[AFFILIATE LINK]</a>
+</article>
+<article style="border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">[CATEGORY]</div>
+<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 20px; color: var(--heading)">[TOOL NAME]</h3>
+<p style="margin: 0; font-size: 16px">[Why you recommend it, and how you use it in class.]</p>
+<a href="#recommended" style="margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 4px; background: var(--green); color: var(--onGreen); text-decoration: none; font-weight: 600">[AFFILIATE LINK]</a>
+</article>
+</div>
+</section>
+</main>
+<footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
+<span>facultyaihub.com · Preferred Futures · Vik Murty</span>
+<span>{{t.footer}}</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ dark: null, lang: 'en' }, { checked: false });
+  }
+  renderVals() {
+    var dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    var lang = this.state.lang;
+    var self = this;
+    var pill = function (on) {
+      return 'min-height: 36px; padding: 0 12px; border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
+        (on ? 'background: var(--gold); color: #12161D' : 'background: transparent; color: var(--hdrFg)');
+    };
+    var chip = function (on) {
+      return 'min-height: 44px; padding: 0 16px; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--green); ' +
+        (on ? 'background: var(--green); color: var(--onGreen)' : 'background: transparent; color: var(--green)');
+    };
+    var common = {
+      themeClass: dark ? 'dark' : '',
+      themeLabel: dark ? (lang === 'es' ? 'Modo claro' : 'Light mode') : (lang === 'es' ? 'Modo oscuro' : 'Dark mode'),
+      toggleTheme: function () { self.setState({ dark: !dark }); },
+      isEs: lang === 'es', isEn: lang === 'en',
+      esStyle: pill(lang === 'es'), enStyle: pill(lang === 'en'),
+      setEs: function () { self.setState({ lang: 'es' }); },
+      setEn: function () { self.setState({ lang: 'en' }); }
+    };
+
+    var copy = { en: {"site1": "Time Machine", "site2": "Tango", "site3": "Teaching Studio", "site4": "Tool Kit", "site5": "Talk", "eyebrow": "Tool Kit", "h1": "Tools for teaching with AI", "lede": "Resources I use, the week’s most credible news on AI in higher education, and tools I recommend.", "resH": "Resources", "resEmpty": "Links to resources are coming soon.", "newsH": "AI in higher education: top 3 this week", "refresh": "Refresh", "checkedDate": "Picked by the news agent · Dec 12, 2026", "checkedNow": "Checked just now (demo)", "newsHow": "A news agent scans credible sources only (The Chronicle of Higher Education, Inside Higher Ed, EDUCAUSE, Times Higher Education and peer-reviewed journals) and picks the three most relevant pieces for faculty.", "read": "Read at the source →", "affH": "Recommended tools", "discH": "Disclosure:", "disc": "Some links on this page are affiliate links. If you buy through them I may earn a commission, at no extra cost to you. I only recommend tools I use in my own teaching.", "footer": "News summaries are written by the site; read the full articles at their sources."}, es: {"site1": "Máquina del tiempo", "site2": "Tango", "site3": "Estudio de Enseñanza", "site4": "Caja de herramientas", "site5": "Foro", "eyebrow": "Caja de herramientas", "h1": "Herramientas para enseñar con IA", "lede": "Recursos que uso, las noticias más confiables de la semana sobre IA en educación superior y herramientas que recomiendo.", "resH": "Recursos", "resEmpty": "Pronto habrá enlaces a recursos.", "newsH": "IA en educación superior: las 3 más importantes de la semana", "refresh": "Actualizar", "checkedDate": "Elegidas por el agente de noticias · 12 dic 2026", "checkedNow": "Revisado recién (demo)", "newsHow": "Un agente de noticias revisa solo fuentes confiables (The Chronicle of Higher Education, Inside Higher Ed, EDUCAUSE, Times Higher Education y revistas con revisión de pares) y elige las tres piezas más relevantes para docentes.", "read": "Leer en la fuente →", "affH": "Herramientas recomendadas", "discH": "Aviso:", "disc": "Algunos enlaces de esta página son de afiliados. Si compras a través de ellos puedo recibir una comisión, sin costo adicional para ti. Solo recomiendo herramientas que uso en mi propia docencia.", "footer": "Los resúmenes de noticias son del sitio; lee los artículos completos en sus fuentes."} };
+    var T = copy[lang];
+
+    var N = [
+      { url: 'https://www.chronicle.com/article/dartmouth-provosts-resignation-may-set-a-precedent', source: 'The Chronicle of Higher Education', date: { en: 'Fall 2026', es: 'Otoño (hemisferio norte) 2026' },
+        title: { en: 'Dartmouth Provost’s Resignation May Set a Precedent for AI Transparency', es: 'La renuncia del rector académico de Dartmouth podría sentar un precedente sobre transparencia en el uso de IA' },
+        summary: { en: 'After a faculty review found Dartmouth’s provost used AI in published writing without disclosing it, he resigned. The case may shape how colleges judge AI misuse by faculty and leaders.', es: 'Tras una revisión docente que concluyó que el rector académico de Dartmouth usó IA en textos publicados sin declararlo, renunció. El caso puede influir en cómo las universidades evalúan el mal uso de IA por parte de académicos y autoridades.' } },
+      { url: 'https://www.chronicle.com/newsletter/daily-briefing/2026-12-03', source: 'The Chronicle of Higher Education', date: { en: 'Dec 3, 2026', es: '3 dic 2026' },
+        title: { en: 'Daily Briefing: AI’s laissez-faire era is over', es: 'Resumen diario: terminó la era del laissez-faire de la IA' },
+        summary: { en: 'The Chronicle’s morning briefing on campuses moving from hands-off experimentation with AI toward rules and oversight.', es: 'El resumen matinal de The Chronicle sobre universidades que pasan de experimentar libremente con IA a establecer reglas y supervisión.' } },
+      { url: 'https://er.educause.edu/articles/2026/6/the-current-state-of-play-ai-in-higher-education-and-the-road-ahead', source: 'EDUCAUSE Review', date: { en: 'June 2026', es: 'Junio 2026' },
+        title: { en: 'The Current State of Play: AI in Higher Education and the Road Ahead', es: 'El panorama actual: la IA en la educación superior y el camino por delante' },
+        summary: { en: 'How AI is exposing weak spots in assessment, curriculum and institutional strategy, and what universities should do next.', es: 'Cómo la IA está dejando al descubierto debilidades en evaluación, currículo y estrategia institucional, y qué deberían hacer las universidades.' } }
+    ];
+    var news = N.map(function (n, i) { return { rank: '#' + (i + 1), source: n.source, date: n.date[lang], title: n.title[lang], summary: n.summary[lang], url: n.url }; });
+    var checked = this.state.checked;
+
+    return Object.assign(common, { t: T }, { news: news, checkedText: checked ? T.checkedNow : T.checkedDate,
+      refresh: function () { self.setState({ checked: true }); } });
+  }
+}
+</script>
+</body>
+</html>
