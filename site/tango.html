@@ -16,11 +16,16 @@ body{margin:0}
 .pf a{color:var(--green)}
 .pf a:hover{color:var(--heading)}
 .pf input,.pf textarea,.pf select{font:inherit;color:var(--ink);background:var(--paper)}
+.pf button[disabled]{opacity:.55;cursor:wait}
+@keyframes pfThink{0%,100%{opacity:.35}50%{opacity:1}}
+.pf-thinking{font-style:italic;color:var(--muted);animation:pfThink 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.pf-thinking{animation:none}}
 </style>
 <style>html,body{height:100%}#app{min-height:100%}#app>div{min-height:100vh}</style>
 <script src="dc-lite.js"></script>
 <link rel="stylesheet" href="css/app.css">
 <script type="module" src="js/account-widget.js"></script>
+<script type="module" src="js/tango-bridge.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -75,19 +80,21 @@ body{margin:0}
 </sc-for>
 </div>
 </div>
-<div role="group" aria-label="Who" style="display: flex; gap: 8px; flex-wrap: wrap">
-<sc-for list="{{whos}}" as="w" hint-placeholder-count="4">
-<button type="button" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="{{w.style}}">{{w.label}}</button>
+<div role="group" aria-label="{{t.whoLabel}}" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 14px; color: var(--muted)">{{t.whoLabel}}:</span>
+<sc-for list="{{whos}}" as="w" hint-placeholder-count="3">
+<button type="button" role="switch" onClick="{{w.pick}}" aria-checked="{{w.on}}" style="{{w.style}}"><span aria-hidden="true">{{w.mark}}</span> {{w.label}} · {{w.state}}</button>
 </sc-for>
 </div>
 <p style="margin: 0; font-size: 15px; color: var(--muted)">{{modeHint}}</p>
+<sc-if value="{{notice}}"><p role="status" style="margin: 0; font-size: 15px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{notice}}</p></sc-if>
 <div style="background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 180px">
 <sc-if value="{{noMsgs}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; color: var(--muted)">{{t.empty}}</p></sc-if>
 <sc-for list="{{msgs}}" as="g" hint-placeholder-count="0">
 <div style="{{g.rowStyle}}">
 <div style="{{g.bubbleStyle}}">
-<div style="font-size: 13px; font-weight: 700; color: {{g.whoColor}}">{{g.who}}</div>
-<div style="white-space: pre-line">{{g.text}}</div>
+<div style="font-size: 13px; font-weight: 700; color: {{g.whoColor}}">{{g.who}} <span style="font-weight: 400; color: var(--muted)">{{g.meta}}</span></div>
+<div class="{{g.textClass}}" style="white-space: pre-line">{{g.text}}</div>
 </div>
 </div>
 </sc-for>
@@ -95,17 +102,20 @@ body{margin:0}
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
 <span style="font-size: 14px; color: var(--muted); align-self: center">{{t.try}}</span>
 <sc-for list="{{starters}}" as="s" hint-placeholder-count="4">
-<button type="button" onClick="{{s.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer">{{s.label}}</button>
+<button type="button" onClick="{{s.pick}}" disabled="{{busy}}" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer">{{s.label}}</button>
 </sc-for>
 </div>
 <form style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end">
 <label style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.yourMsg}}
 <textarea rows="2" value="{{draft}}" onChange="{{onDraft}}" placeholder="{{t.ph}}" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; resize: vertical"></textarea>
 </label>
-<button type="button" onClick="{{send}}" style="min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.send}}</button>
+<button type="button" onClick="{{send}}" disabled="{{busy}}" style="min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.send}}</button>
 <button type="button" onClick="{{clear}}" style="min-height: 44px; padding: 0 18px; border: 1px solid var(--heading); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.clear}}</button>
 </form>
-<p style="margin: 0; font-size: 13px; color: var(--muted)">{{t.demoNote}}</p>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">{{note}}
+<sc-if value="{{signedOut}}"> <a href="account.html">{{t.signIn}}</a></sc-if>
+<sc-if value="{{signedIn}}"> <a href="history.html">{{t.history}}</a></sc-if>
+</p>
 </section>
 </main>
 <footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
@@ -118,7 +128,14 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = Object.assign({ dark: null, lang: 'en' }, { who: 'dean', mode: 'spar', msgs: [], turns: {}, draft: '' });
+    this.state = Object.assign({ dark: null, lang: 'en' }, {
+      active: { dean: true, researcher: false, practitioner: false }, mode: 'spar',
+      msgs: [], turns: {}, draft: '', busy: false, notice: '', conversationId: null, gen: 0 });
+  }
+  componentDidMount() {
+    // The backend bridge (js/tango-bridge.js) loads after the page: redraw when it knows who's signed in.
+    var self = this;
+    window.addEventListener('fah:tango-auth', function () { self.forceUpdate(); });
   }
   renderVals() {
     var dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
@@ -142,7 +159,7 @@ class Component extends DCLogic {
       setEn: function () { self.setState({ lang: 'en' }); }
     };
 
-    var copy = { en: {"site1": "Time Machine", "site2": "Tango", "site3": "Teaching Studio", "site4": "Tool Kit", "site5": "Talk", "eyebrow": "Tango · Synthetic experts", "h1": "It takes two to tango. Argue with three synthetic experts.", "lede": "A dean, a researcher and a practitioner, all teaching in a university. They are synthetic personas, not real people, built to represent three views you meet on every campus. Spar with them or think out loud with them.", "synthetic": "Synthetic persona", "synthShort": "synthetic", "cares": "Cares about:", "sparWith": "Engage with the", "convWith": "Talk with the", "talkWith": "Talking with", "spar": "Critical: they push back", "converse": "Collaborative: they build on it", "all": "All three", "allLong": "all three experts", "sparHint": "Critical mode: each expert challenges your idea from their side of campus.", "convHint": "Collaborative mode: each expert builds on your idea and suggests a next step.", "empty": "Pick an expert, choose a mode, and make a claim about AI in teaching.", "try": "Try:", "starters": ["We should ban AI in exams.", "AI will cut my prep time in half.", "Students no longer need to learn to write.", "I want to use AI personas in my case class."], "yourMsg": "Your claim or question", "ph": "Make a claim about AI in teaching…", "send": "Send", "clear": "Clear", "you": "You", "demoNote": "Demo: replies in this mock are scripted. On the live site each persona runs on an AI model with its bio as instructions, and is always labelled as synthetic.", "footer": "Personas on this page are synthetic and do not represent real people."}, es: {"site1": "Máquina del tiempo", "site2": "Tango", "site3": "Estudio de Enseñanza", "site4": "Caja de herramientas", "site5": "Foro", "eyebrow": "Tango · Expertos sintéticos", "h1": "Se necesitan dos para bailar tango. Debate con tres expertos sintéticos.", "lede": "Una decana, un investigador y una practicante, todos docentes universitarios. Son personas sintéticas, no reales, creadas para representar tres miradas que existen en todo campus. Debate con ellas o piensa en voz alta.", "synthetic": "Persona sintética", "synthShort": "sintética", "cares": "Le importa:", "sparWith": "Interactuar con", "convWith": "Conversar con", "talkWith": "Conversando con", "spar": "Crítico: te contradicen", "converse": "Colaborativo: construyen sobre tu idea", "all": "Los tres", "allLong": "los tres expertos", "sparHint": "Modo crítico: cada experto cuestiona tu idea desde su lugar en la universidad.", "convHint": "Modo colaborativo: cada experto construye sobre tu idea y sugiere un siguiente paso.", "empty": "Elige un experto, un modo y plantea una afirmación sobre la IA en la docencia.", "try": "Prueba:", "starters": ["Deberíamos prohibir la IA en los exámenes.", "La IA reducirá mi preparación a la mitad.", "Los estudiantes ya no necesitan aprender a escribir.", "Quiero usar personas de IA en mi clase de casos."], "yourMsg": "Tu afirmación o pregunta", "ph": "Plantea una afirmación sobre la IA en la docencia…", "send": "Enviar", "clear": "Limpiar", "you": "Tú", "demoNote": "Demo: en esta maqueta las respuestas están predefinidas. En el sitio real cada persona funciona con un modelo de IA usando su biografía como instrucciones, y siempre se indica que es sintética.", "footer": "Las personas de esta página son sintéticas y no representan a personas reales."} };
+    var copy = { en: {"site1": "Time Machine", "site2": "Tango", "site3": "Teaching Studio", "site4": "Tool Kit", "site5": "Talk", "eyebrow": "Tango · Synthetic experts", "h1": "It takes two to tango. Argue with three synthetic experts.", "lede": "A dean, a researcher and a practitioner, all teaching in a university. They are synthetic personas, not real people, built to represent three views you meet on every campus. Spar with them or think out loud with them.", "synthetic": "Synthetic persona", "synthShort": "synthetic", "cares": "Cares about:", "sparWith": "Engage with the", "convWith": "Talk with the", "talkWith": "Talking with", "spar": "Critical: they push back", "converse": "Collaborative: they build on it", "whoLabel": "Experts in the conversation", "on": "On", "off": "Off", "and": "and", "sparHint": "Critical mode: each expert challenges your idea from their side of campus.", "convHint": "Collaborative mode: each expert builds on your idea and suggests a next step.", "empty": "Turn on one or more experts, choose a mode, and make a claim about AI in teaching.", "try": "Try:", "starters": ["We should ban AI in exams.", "AI will cut my prep time in half.", "Students no longer need to learn to write.", "I want to use AI personas in my case class."], "yourMsg": "Your claim or question", "ph": "Make a claim about AI in teaching…", "send": "Send", "clear": "Clear", "you": "You", "demoNote": "Demo: replies in this mock are scripted. On the live site each persona runs on an AI model with its bio as instructions, and is always labelled as synthetic.", "footer": "Personas on this page are synthetic and do not represent real people.", "needOne": "Keep at least one expert on.", "thinking": "is thinking…", "scripted": "scripted reply", "aiNote": "Replies come from AI: each expert runs on a different Claude model, and can be wrong. Your conversations are saved in your history.", "signedOutNote": "These replies are scripted. Sign in to talk with the experts using AI.", "signIn": "Sign in", "history": "My conversations", "limitNote": "You reached today's limit of AI messages, so these replies are scripted. Come back tomorrow.", "budgetNote": "This month's AI budget is used up, so these replies are scripted.", "aiOffNote": "AI replies are switched off right now, so these replies are scripted.", "aiErrorNote": "The AI could not answer just now, so these replies are scripted. Try again in a moment.", "partialNote": "One expert could not answer with AI, so that reply is scripted."}, es: {"site1": "Máquina del tiempo", "site2": "Tango", "site3": "Estudio de Enseñanza", "site4": "Caja de herramientas", "site5": "Foro", "eyebrow": "Tango · Expertos sintéticos", "h1": "Se necesitan dos para bailar tango. Debate con tres expertos sintéticos.", "lede": "Una decana, un investigador y una practicante, todos docentes universitarios. Son personas sintéticas, no reales, creadas para representar tres miradas que existen en todo campus. Debate con ellas o piensa en voz alta.", "synthetic": "Persona sintética", "synthShort": "sintética", "cares": "Le importa:", "sparWith": "Interactuar con", "convWith": "Conversar con", "talkWith": "Conversando con", "spar": "Crítico: te contradicen", "converse": "Colaborativo: construyen sobre tu idea", "whoLabel": "Expertos en la conversación", "on": "Activo", "off": "Inactivo", "and": "y", "sparHint": "Modo crítico: cada experto cuestiona tu idea desde su lugar en la universidad.", "convHint": "Modo colaborativo: cada experto construye sobre tu idea y sugiere un siguiente paso.", "empty": "Activa uno o más expertos, elige un modo y plantea una afirmación sobre la IA en la docencia.", "try": "Prueba:", "starters": ["Deberíamos prohibir la IA en los exámenes.", "La IA reducirá mi preparación a la mitad.", "Los estudiantes ya no necesitan aprender a escribir.", "Quiero usar personas de IA en mi clase de casos."], "yourMsg": "Tu afirmación o pregunta", "ph": "Plantea una afirmación sobre la IA en la docencia…", "send": "Enviar", "clear": "Limpiar", "you": "Tú", "demoNote": "Demo: en esta maqueta las respuestas están predefinidas. En el sitio real cada persona funciona con un modelo de IA usando su biografía como instrucciones, y siempre se indica que es sintética.", "footer": "Las personas de esta página son sintéticas y no representan a personas reales.", "needOne": "Deja al menos un experto activo.", "thinking": "está pensando…", "scripted": "respuesta predefinida", "aiNote": "Las respuestas vienen de IA: cada experto funciona con un modelo distinto de Claude, y puede equivocarse. Tus conversaciones quedan guardadas en tu historial.", "signedOutNote": "Estas respuestas son predefinidas. Inicia sesión para conversar con los expertos usando IA.", "signIn": "Iniciar sesión", "history": "Mis conversaciones", "limitNote": "Llegaste al límite de mensajes con IA de hoy, así que estas respuestas son predefinidas. Vuelve mañana.", "budgetNote": "Se usó el presupuesto de IA de este mes, así que estas respuestas son predefinidas.", "aiOffNote": "Las respuestas con IA están apagadas en este momento, así que estas respuestas son predefinidas.", "aiErrorNote": "La IA no pudo responder ahora, así que estas respuestas son predefinidas. Inténtalo de nuevo en un momento.", "partialNote": "Un experto no pudo responder con IA, así que esa respuesta es predefinida."} };
     var T = copy[lang];
 
     var P = {
@@ -165,49 +182,105 @@ class Component extends DCLogic {
                       converse: ['I do something similar: students pitch to an AI CFO persona before they pitch to me. It sharpens them fast.', 'Start with one session, not the whole course. Keep what works, cut what does not, repeat next week.', 'Ask students to hand in the AI transcript with the work, and grade the judgment, not just the answer.'] }
     };
     var order = ['dean', 'researcher', 'practitioner'];
-    var who = this.state.who, mode = this.state.mode;
+    var MODEL_LABELS = { 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-haiku-4-5-20251001': 'Claude Haiku 4.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
+    var active = this.state.active, mode = this.state.mode, busy = this.state.busy;
+    var chosen = order.filter(function (k) { return active[k]; });
+    var bridge = window.FAH && window.FAH.tango;
+    var signedIn = Boolean(bridge && bridge.ready && bridge.signedIn);
+
+    // Experts on/off: at least one stays on.
+    var toggle = function (k) {
+      var next = Object.assign({}, self.state.active);
+      next[k] = !next[k];
+      if (!next.dean && !next.researcher && !next.practitioner) { self.setState({ notice: T.needOne }); return; }
+      self.setState({ active: next, notice: '' });
+    };
     var personas = order.map(function (k) {
-      var d = P[k], L = d[lang], on = who === k;
+      var d = P[k], L = d[lang], on = !!active[k];
       return { initials: d.initials, name: L.name, role: L.role, title: L.title, bio: L.bio, stance: L.stance, cares: L.cares, on: on,
         avatarStyle: 'width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #FAF8F3; background: ' + d.color,
-        btnLabel: (mode === 'spar' ? T.sparWith : T.convWith) + ' ' + L.role.toLowerCase(),
+        btnLabel: (on ? '✓ ' : '') + (mode === 'spar' ? T.sparWith : T.convWith) + ' ' + L.role.toLowerCase(),
         btnStyle: chip(on) + '; margin-top: auto',
-        pick: function () { self.setState({ who: k }); } };
+        pick: function () { toggle(k); } };
     });
-    var whos = order.concat(['all']).map(function (k) {
-      return { label: k === 'all' ? T.all : P[k][lang].role, on: who === k, style: chip(who === k), pick: function () { self.setState({ who: k }); } };
+    var whos = order.map(function (k) {
+      var on = !!active[k];
+      return { label: P[k][lang].role, on: on, mark: on ? '●' : '○', state: on ? T.on : T.off, style: chip(on), pick: function () { toggle(k); } };
     });
     var modes = ['spar', 'converse'].map(function (k) {
       return { label: k === 'spar' ? T.spar : T.converse, on: mode === k, style: chip(mode === k), pick: function () { self.setState({ mode: k }); } };
     });
-    var whoLabel = who === 'all' ? T.allLong : P[who][lang].name;
+    var names = chosen.map(function (k) { return P[k][lang].name; });
+    var whoLabel = names.length > 1 ? names.slice(0, -1).join(', ') + ' ' + T.and + ' ' + names[names.length - 1] : names[0];
+
+    var scriptedReply = function (k, turns) {
+      var bank = R[k][mode], n = turns[k + mode] || 0;
+      turns[k + mode] = n + 1;
+      return bank[n % bank.length];
+    };
+    var NOTICES = { daily_limit: T.limitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, ai_error: T.aiErrorNote, error: T.aiErrorNote };
+
+    // Sends a message. Each expert "thinks" for 2-3 seconds (a little longer for each next one),
+    // whether the reply comes from the AI or from the scripted bank.
     var sendText = function (text) {
       text = (text || '').trim();
-      if (!text) return;
+      if (!text || self.state.busy) return;
+      var gen = self.state.gen, stamp = Date.now(), who = chosen.slice();
       var msgs = self.state.msgs.concat([{ from: 'you', text: text }]);
-      var turns = Object.assign({}, self.state.turns);
-      (who === 'all' ? order : [who]).forEach(function (k) {
-        var bank = R[k][mode], n = turns[k + mode] || 0;
-        msgs.push({ from: k, text: bank[n % bank.length] });
-        turns[k + mode] = n + 1;
+      who.forEach(function (k) { msgs.push({ from: k, thinking: true, key: stamp + k }); });
+      self.setState({ msgs: msgs, draft: '', busy: true, notice: '' });
+
+      var request = signedIn
+        ? bridge.send({ personas: who, mode: mode, text: text, lang: lang, conversationId: self.state.conversationId })
+        : Promise.resolve({ status: 'fallback', reason: 'signed_out' });
+      var first = 2000 + Math.random() * 1000;
+      request.then(function (res) {
+        if (self.state.gen !== gen) return; // the conversation was cleared meanwhile
+        var ok = res && res.status === 'ok';
+        var byPersona = {};
+        if (ok) res.replies.forEach(function (r) { byPersona[r.persona] = r; });
+        var turns = Object.assign({}, self.state.turns);
+        var notice = ok ? (res.failed && res.failed.length ? T.partialNote : '') : (NOTICES[res && (res.reason in NOTICES ? res.reason : res.status)] || '');
+        var replies = who.map(function (k) {
+          return byPersona[k] ? { text: byPersona[k].text, model: byPersona[k].model } : { text: scriptedReply(k, turns), scripted: true };
+        });
+        self.setState({ turns: turns, conversationId: ok ? res.conversation_id : self.state.conversationId });
+        var at = first;
+        who.forEach(function (k, i) {
+          var wait = Math.max(0, at - (Date.now() - stamp));
+          at += 700 + Math.random() * 800;
+          setTimeout(function () {
+            if (self.state.gen !== gen) return;
+            var patch = { msgs: self.state.msgs.map(function (m) {
+              return m.key === stamp + k ? { from: k, text: replies[i].text, model: replies[i].model, scripted: replies[i].scripted } : m;
+            }) };
+            if (i === who.length - 1) { patch.busy = false; patch.notice = notice; }
+            self.setState(patch);
+          }, wait);
+        });
       });
-      self.setState({ msgs: msgs, turns: turns, draft: '' });
     };
     var msgs = this.state.msgs.map(function (m) {
       var you = m.from === 'you';
       var d = you ? null : P[m.from];
-      return { text: m.text, who: you ? T.you : d[lang].name + ' · ' + d[lang].role + ' (' + T.synthShort + ')',
+      var meta = you || m.thinking ? '' : '· ' + (m.scripted ? T.scripted : (MODEL_LABELS[m.model] || m.model || ''));
+      return { text: m.thinking ? d[lang].name.split(' ')[0] + ' ' + T.thinking : m.text, meta: meta, textClass: m.thinking ? 'pf-thinking' : '',
+        who: you ? T.you : d[lang].name + ' · ' + d[lang].role + ' (' + T.synthShort + ')',
         whoColor: you ? 'var(--green)' : d.color === '#1B2A41' ? 'var(--heading)' : d.color === '#005293' ? 'var(--udd)' : 'var(--green)',
         rowStyle: 'display: flex; justify-content: ' + (you ? 'flex-end' : 'flex-start'),
         bubbleStyle: 'max-width: 78%; padding: 10px 14px; border-radius: 8px; ' + (you ? 'background: var(--surface); border: 1px solid var(--line)' : 'background: var(--paper); border: 1px solid var(--line); border-left: 3px solid ' + (d.color === '#1B2A41' ? 'var(--heading)' : d.color === '#005293' ? 'var(--udd)' : 'var(--green)')) };
     });
     var starters = T.starters.map(function (s) { return { label: s, pick: function () { sendText(s); } }; });
 
+    var note = !bridge ? T.demoNote : signedIn ? T.aiNote : T.signedOutNote;
+
     return Object.assign(common, { t: T }, { personas: personas, whos: whos, modes: modes, whoLabel: whoLabel, msgs: msgs, noMsgs: msgs.length === 0,
       modeHint: mode === 'spar' ? T.sparHint : T.convHint, starters: starters, draft: this.state.draft,
+      busy: busy, notice: this.state.notice, note: note,
+      signedIn: Boolean(bridge) && signedIn, signedOut: Boolean(bridge && bridge.ready) && !signedIn,
       onDraft: function (e) { self.setState({ draft: e.target.value }); },
       send: function () { sendText(self.state.draft); },
-      clear: function () { self.setState({ msgs: [], turns: {} }); } });
+      clear: function () { self.setState({ msgs: [], turns: {}, conversationId: null, busy: false, notice: '', gen: self.state.gen + 1 }); } });
   }
 }
 DCLite.mount(Component, document.getElementById('tpl'), document.getElementById('app'), {"dark": false});

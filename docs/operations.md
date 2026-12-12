@@ -39,6 +39,28 @@ npx supabase db advisors --remote
 Expected advisor warning: `admin_list_users()` is callable by signed-in users. That's intended: it checks
 the caller's role itself and returns emails only to admins.
 
+## Tango AI (Edge Function)
+
+- Code: `supabase/functions/tango/index.ts`. Expert models and instructions: `personas/personas.json`.
+- After editing either, rebuild (`python3 build_site.py` regenerates `supabase/functions/_shared/personas.ts`) and deploy:
+
+```
+npx supabase functions deploy tango --remote=rvihvppcohqilaabrjhh --use-api --no-verify-jwt
+```
+
+- Secret `ANTHROPIC_API_KEY` lives in Supabase (Project > Edge Functions > Secrets). To replace it, write
+  `ANTHROPIC_API_KEY=...` to a temporary file, run
+  `npx supabase secrets set --env-file <file> --remote=rvihvppcohqilaabrjhh`, then delete the file.
+- The AI only answers when "AI enabled" is on in `/admin`. The daily limit counts the user's messages since
+  midnight (Chile time); the monthly budget sums the cost of every reply this month. When either is reached,
+  Tango uses scripted replies.
+- Test (costs under one US cent): `SUPABASE_SECRET_KEY=sb_secret_... node tests/tango-flow.test.mjs`.
+- Logs: Supabase dashboard > Edge Functions > tango > Logs.
+- **The Anthropic key has an expiry date** (set in the Claude Console). When it expires, or when the API credit runs out,
+  Tango falls back to scripted replies. To renew: Vik creates a new key in the workspace "facultyaihub", sends it through a
+  one-time link, and it's stored with the `secrets set` command above. Credit is shared with Vik's other API use:
+  keep the monthly budget in `/admin` below what's left (USD 20 to start).
+
 ## Sign-in settings
 
 Stored in `supabase/auth-config.json` (site URL, allowed redirect URLs, password rules, email confirmation).
