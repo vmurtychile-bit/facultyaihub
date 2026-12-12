@@ -8,6 +8,7 @@
   "mailer_autoconfirm": false,
   "mailer_secure_email_change_enabled": true,
   "external_anonymous_users_enabled": false,
+  "password_hibp_enabled": true,
   "password_min_length": 8,
   "password_required_characters": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789"
 }

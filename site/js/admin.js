@@ -19,6 +19,7 @@ const DICT = {
     saved: 'Saved.', roleSaved: 'Role updated.', errGeneric: 'Something went wrong. Try again.',
     errLastSuper: 'There must always be at least one superadmin.',
     confirmRole: 'Change the role of {name} to {role}?',
+    allHistory: 'All Tango conversations and AI cost',
   },
   es: {
     pageTitle: 'Administración · facultyaihub.com', title: 'Administración', myAccount: 'Mi cuenta',
@@ -33,6 +34,7 @@ const DICT = {
     saved: 'Guardado.', roleSaved: 'Rol actualizado.', errGeneric: 'Algo salió mal. Inténtalo de nuevo.',
     errLastSuper: 'Siempre debe haber al menos un superadmin.',
     confirmRole: '¿Cambiar el rol de {name} a {role}?',
+    allHistory: 'Todas las conversaciones de Tango y costo de IA',
   },
 };
 const t = translator(DICT);
@@ -144,6 +146,7 @@ async function load() {
   if (!allowed) return;
 
   document.getElementById('who').textContent = `${t('signedInAs')} ${session.user.email} · ${roleLabel(me.role)}`;
+  document.getElementById('history-link').hidden = me.role !== 'superadmin';
   const { data, error } = await supabase.rpc('admin_list_users');
   if (error) return showMessage(usersSection, t('errGeneric'), true);
   users = data;

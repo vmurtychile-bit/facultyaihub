@@ -4,6 +4,19 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Added
+- Tango experts on Claude for signed-in users, each on a different low-cost model: Valentina Moreau on Claude Haiku 5.5, Marisol Echeverría-Hale on Claude Haiku 4.5, Tomás Alvarenga on Claude Sonnet 5.5 (`personas/personas.json`).
+- Edge Function `tango`: checks the user, the AI switch, the daily limit and the monthly budget; asks the selected experts in parallel; saves every message with model, tokens and cost. Falls back to scripted replies when the AI can't be used.
+- Conversation history (`/history`): each user sees their own conversations; superadmins can see everyone's, with the AI cost. Links from the account page and the admin page.
+- Database: `tango_conversations`, `tango_messages` (readable by the owner and superadmins, written only by the server) and `tango_quota()`.
+- End-to-end test `tests/tango-flow.test.mjs`.
+- Sign-in rejects passwords known to be leaked (HaveIBeenPwned check).
+
+### Changed
+- Tango: each expert has an on/off switch in "Talking with" (the "All three" option is gone); replies consider only the experts that are on, and at least one stays on.
+- Tango: each expert "thinks" for 2 to 3 seconds before answering, one after another, with a "thinking…" message.
+- Tango: the note under the chat says whether replies are AI or scripted, with links to sign in or to the history.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added
