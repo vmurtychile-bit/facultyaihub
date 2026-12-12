@@ -22,6 +22,14 @@ build_site.py Rebuilds site/ from webpages/: run `python3 build_site.py` after e
 ## Status
 - Design mock: forms, chat replies and the news "Refresh" are simulated; nothing is saved yet.
 - Hosting: Vercel serves `site/` (project root directory `site`, no build step).
+- Live at https://facultyaihub.com (also https://facultyaihub.vercel.app).
+
+## How changes get published
+1. Work on a branch, never directly on `main`.
+2. Open a Pull Request. Vercel builds a preview of the branch automatically.
+3. Merging the Pull Request into `main` publishes it to facultyaihub.com within a few minutes.
+
+Secret keys (AI, database) are never committed: they live in Vercel's environment variables.
 
 ## Notes
 - Campus photos: Universidad del Desarrollo. Future-year images are edited versions of those photos.
