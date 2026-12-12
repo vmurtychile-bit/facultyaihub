@@ -1,0 +1,59 @@
+# Architecture
+
+facultyaihub.com is a static website with a small backend on Supabase. The goal is to keep it cheap, simple to maintain, and safe for many professors and, later, students.
+
+## How the pieces connect
+
+```
+                         ┌──────────────────────────────┐
+  Visitor's browser ───► │ Vercel: static pages (site/) │   no secrets, no build step
+         │               └──────────────────────────────┘
+         │
+         ├──► Supabase Auth ............ sign-up, log-in, email confirmation
+         ├──► Supabase Postgres ........ profiles, roles, usage, image records (Row Level Security)
+         ├──► Supabase Storage ......... generated "future" images
+         └──► Supabase Edge Functions .. the only place that holds secret keys
+                 ├── tango ............. Tango experts ──► Anthropic API (Claude)
+                 └── future-image ...... image creator ──► image generation API
+```
+
+## Key decisions
+
+| Decision | Why |
+|---|---|
+| Keep the static site + `build_site.py` | Vik designs pages in Claude Design (`webpages/*.dc.html`). The build turns them into `site/`. No framework migration, nothing to break. |
+| Secrets live in Supabase Edge Functions, not in Vercel | On Vercel's free plan, collaborators can't manage environment variables. Supabase is managed by the project superadmins, so the team controls its own keys. |
+| Browser only gets public keys | The Supabase URL and the anon (publishable) key are designed to be public. Row Level Security in the database decides what each user can read or change. |
+| AI calls go through Edge Functions | The browser never talks to Anthropic or the image provider directly, so keys can't leak and every call is checked against the user's role and limits. |
+| Images stored in Supabase Storage, not git | Committing images would redeploy the site on every image, bloat the repo, and put user content in the code. |
+| Database changes as SQL migrations in `supabase/migrations/` | Every change to tables, roles or policies is versioned in git, reviewed in a PR and reproducible. |
+
+## Roles
+
+| Role | Who | Can |
+|---|---|---|
+| `superadmin` | The two project owners | Everything an admin can, plus promote or demote admins and change global settings (AI on/off, daily limits, monthly budget). |
+| `admin` | People chosen by the superadmins | Moderate images and forum posts, see usage. |
+| `user` | Anyone who signs up (default) | Use Tango with AI, create images, within daily limits. |
+
+Visitors without an account can browse every page and use Tango in scripted mode (no AI, no cost).
+A user can never change their own role: only a superadmin can, and the database enforces it.
+
+## AI cost controls
+
+- Model for Tango: Claude Haiku (cheapest Claude model). Short replies (2 to 4 sentences), only the last few messages are sent.
+- "All three" mode uses one AI call that returns the three replies.
+- Daily limit per user for Tango messages and for images.
+- Monthly budget cap: when reached, Tango falls back to scripted replies and the image creator pauses. The site keeps working.
+- Every AI call is logged (tokens and estimated cost) in the `ai_usage` table.
+
+## Where things live
+
+| Folder | Contents |
+|---|---|
+| `webpages/` | Page sources in Claude Design format and their images. Edit pages here. |
+| `site/` | Generated website served by Vercel. Don't edit by hand: run `python3 build_site.py`. |
+| `personas/` | Profiles of the synthetic experts and the Time Machine persona. |
+| `supabase/migrations/` | Database schema, roles and security policies (SQL). |
+| `supabase/functions/` | Edge Functions (TypeScript, Deno): Tango and the image creator. |
+| `docs/` | Architecture, roadmap and decisions. |
