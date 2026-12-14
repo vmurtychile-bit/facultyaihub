@@ -17,7 +17,10 @@ body{margin:0}
 .pf a{color:var(--green)}
 .pf a:hover{color:var(--heading)}
 .pf input,.pf textarea{font:inherit;color:var(--ink);background:var(--paper)}
-@media (max-width: 700px){.pic-frame{aspect-ratio:auto!important;overflow:visible!important;background:transparent!important}.pic-frame img{position:static!important;height:auto!important;aspect-ratio:4/3;border-radius:8px}.pic-cap{position:static!important;max-width:none!important;margin-top:10px;box-shadow:none!important;border:1px solid var(--line)}.pic-foot{position:static!important;background:none!important;color:var(--ink)!important;padding:10px 0 0!important}.pic-foot div{color:var(--green)!important}}
+.pf button[disabled]{opacity:.55;cursor:wait}
+@keyframes pfThink{0%,100%{opacity:.35}50%{opacity:1}}
+.pf-thinking{font-style:italic;color:var(--muted);animation:pfThink 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.pf-thinking{animation:none}}
 </style>
 </helmet>
 <div class="pf {{themeClass}}" style="background: var(--paper); color: var(--ink); font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 17px; line-height: 1.6; min-height: 100%">
@@ -27,9 +30,8 @@ body{margin:0}
 <nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
 <a href="TimeMachine.dc.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site1}}</a>
 <a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
-<a href="TeachingStudio.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site3}}</a>
-<a href="ToolKit.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
 <a href="Talk.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site5}}</a>
+<a href="ToolKit.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
 <div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
 <button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
 <button type="button" onClick="{{setEn}}" aria-pressed="{{isEn}}" style="{{enStyle}}">EN</button>
@@ -38,6 +40,26 @@ body{margin:0}
 </nav>
 </header>
 
+<section id="intro" aria-label="{{t.introLabel}}" style="padding: 56px 32px 48px; border-bottom: 1px solid var(--line)">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center">
+<div style="flex: 1 1 420px; min-width: 0">
+<p style="margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
+<h1 style="margin: 0 0 20px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
+<p style="margin: 0 0 28px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.introLede}}</p>
+<a href="#picture" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border-radius: 4px; text-decoration: none; font-weight: 600">{{t.introCta}}</a>
+</div>
+<div style="flex: 1 1 440px; min-width: 0">
+<!-- Intro video (provisional): replace webpages/media/intro.mp4 and intro-poster.jpg, keep the names, run build_site.py. -->
+<h2 style="margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 24px; color: var(--heading)">{{t.videoH}}</h2>
+<video data-keep="intro-video" controls playsinline preload="metadata" poster="media/intro-poster.jpg" aria-label="{{t.videoH}}" style="width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; border-radius: 6px; object-fit: contain">
+<source src="media/intro.mp4" type="video/mp4">
+<a href="media/intro.mp4">{{t.videoFallback}}</a>
+</video>
+<p style="margin: 10px 0 0; font-size: 14px; color: var(--muted)">{{t.videoNote}}</p>
+</div>
+</div>
+</section>
+
 <section aria-label="Timeline" style="background: var(--surface); border-bottom: 1px solid var(--line); padding: 20px 32px">
 <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 48px; align-items: center">
 <div style="flex: 0 1 280px">
@@ -45,9 +67,9 @@ body{margin:0}
 <div style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 40px; line-height: 1.15; color: var(--green)">{{y.year}}</span><span style="font-size: 16px; color: var(--muted)">{{y.tag}}</span></div>
 </div>
 <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<input type="range" min="0" max="4" step="1" value="{{yearIdx}}" onChange="{{onRange}}" aria-label="Choose a year" style="width: 100%; height: 28px; margin: 0; accent-color: var(--green); background: transparent; cursor: pointer">
+<input type="range" min="0" max="{{rangeMax}}" step="1" value="{{rangePos}}" onChange="{{onRange}}" aria-label="{{t.chooseYear}}" style="width: 100%; height: 28px; margin: 0; accent-color: var(--green); background: transparent; cursor: pointer">
 <div style="display: flex; justify-content: space-between; gap: 8px">
-<sc-for list="{{ticks}}" as="k" hint-placeholder-count="4">
+<sc-for list="{{ticks}}" as="k" hint-placeholder-count="2">
 <button type="button" onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="{{k.style}}">{{k.label}}</button>
 </sc-for>
 </div>
@@ -55,270 +77,113 @@ body{margin:0}
 </div>
 </section>
 
-<main style="max-width: 1120px; margin: 0 auto; padding: 72px 32px 96px">
+<main style="max-width: 1120px; margin: 0 auto; padding: 56px 32px 96px">
 
-<section id="picture" aria-label="The future, pictured" style="margin-bottom: 72px">
-<div role="group" aria-label="View" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
-<sc-for list="{{views}}" as="vw" hint-placeholder-count="3">
-<button type="button" onClick="{{vw.pick}}" aria-pressed="{{vw.on}}" style="{{vw.style}}">{{vw.label}}</button>
-</sc-for>
-</div>
-<div class="pic-frame" style="position: relative; width: 100%; aspect-ratio: 2 / 1; border-radius: 8px; overflow: hidden; background: var(--surface)">
-<sc-if value="{{show_aerial_0}}" hint-placeholder-val="{{ true }}"><img src="images/aerial-2026.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></sc-if>
-<sc-if value="{{show_aerial_1}}" hint-placeholder-val="{{ false }}"><img src="images/aerial-2030.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></sc-if>
-<sc-if value="{{show_aerial_2}}" hint-placeholder-val="{{ false }}"><img src="images/aerial-2035.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></sc-if>
-<sc-if value="{{show_aerial_3}}" hint-placeholder-val="{{ false }}"><img src="images/aerial-2040.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></sc-if>
-<sc-if value="{{show_aerial_4}}" hint-placeholder-val="{{ false }}"><img src="images/aerial-2050.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></sc-if>
-<sc-if value="{{show_building_0}}" hint-placeholder-val="{{ false }}"><img src="images/building-2026.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block"></sc-if>
-<sc-if value="{{show_building_1}}" hint-placeholder-val="{{ false }}"><img src="images/building-2030.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block"></sc-if>
-<sc-if value="{{show_building_2}}" hint-placeholder-val="{{ false }}"><img src="images/building-2035.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block"></sc-if>
-<sc-if value="{{show_building_3}}" hint-placeholder-val="{{ false }}"><img src="images/building-2040.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block"></sc-if>
-<sc-if value="{{show_building_4}}" hint-placeholder-val="{{ false }}"><img src="images/building-2050.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block"></sc-if>
-<sc-if value="{{show_classroom_0}}" hint-placeholder-val="{{ false }}"><img src="images/classroom-2026.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; display: block"></sc-if>
-<sc-if value="{{show_classroom_1}}" hint-placeholder-val="{{ false }}"><img src="images/classroom-2030.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; display: block"></sc-if>
-<sc-if value="{{show_classroom_2}}" hint-placeholder-val="{{ false }}"><img src="images/classroom-2035.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; display: block"></sc-if>
-<sc-if value="{{show_classroom_3}}" hint-placeholder-val="{{ false }}"><img src="images/classroom-2040.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; display: block"></sc-if>
-<sc-if value="{{show_classroom_4}}" hint-placeholder-val="{{ false }}"><img src="images/classroom-2050.jpg" alt="{{picAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; display: block"></sc-if>
-<div class="pic-cap" style="position: absolute; top: 16px; left: 16px; max-width: min(46%, 460px); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 12px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.18)">
+<section id="picture" aria-label="{{t.pictureLabel}}">
+<div style="background: var(--surface); border-left: 3px solid var(--gold); border-radius: 6px; padding: 14px 18px; margin-bottom: 16px">
 <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{t.picLabel}} {{y.year}}</div>
 <sc-if value="{{hasLatest}}" hint-placeholder-val="{{ false }}">
-<p style="margin: 4px 0 2px; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.4; color: var(--heading)">“{{latestText}}”</p>
+<p style="margin: 4px 0 2px; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.4; color: var(--heading)">“{{latestText}}”</p>
 <div style="font-size: 13px; color: var(--udd); font-weight: 600">{{latestWho}}</div>
 </sc-if>
 <sc-if value="{{noLatest}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 4px 0 0; font-size: 15px; line-height: 1.4">{{t.picEmpty}}</p>
 </sc-if>
 </div>
-<div class="pic-foot" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 20px 16px; background: linear-gradient(to top, rgba(10,14,20,0.82), rgba(10,14,20,0)); color: #F3EFE6">
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #E2C48E">{{photoNote}}</div>
-<p style="margin: 4px 0 0; max-width: 820px; font-family: 'Source Serif 4', Georgia, serif; font-size: 19px; line-height: 1.4">{{viewCaption}}</p>
+
+<div style="position: relative">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<sc-for list="{{pics}}" as="pc" hint-placeholder-count="3">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px">
+<img src="{{pc.src}}" alt="{{pc.alt}}" loading="lazy" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: {{pc.pos}}; border-radius: 8px; display: block; background: var(--surface)">
+<figcaption style="font-size: 15px; line-height: 1.45">
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{pc.note}}</div>
+<div style="font-family: 'Source Serif 4', Georgia, serif; color: var(--heading)">{{pc.caption}}</div>
+</figcaption>
+</figure>
+</sc-for>
 </div>
 <sc-if value="{{rendering}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; background: rgba(18,22,29,0.55); display: flex; align-items: center; justify-content: center; color: #F3EFE6; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px">{{t.rendering}}</div>
+<div role="status" style="position: absolute; inset: 0; background: rgba(18,22,29,0.6); border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; color: #F3EFE6; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px">{{t.rendering}}</div>
 </sc-if>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 14px; color: var(--muted)">
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 14px; color: var(--muted)">
 <span>{{y.year}} · {{y.tag}} · {{countText}} · {{t.photoCredit}}</span>
-<button type="button" onClick="{{rerender}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--line); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.rerender}}</button>
+<button type="button" onClick="{{rerender}}" disabled="{{rendering}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--line); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.rerender}}</button>
 </div>
-<form style="margin-top: 16px; background: var(--surface); border-radius: 6px; padding: 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end">
-<label style="flex: 2 1 420px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px"><span><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; color: var(--heading)">{{t.visionH}}</span><br><span style="font-weight: 400; color: var(--muted)">{{t.visionPrompt}} {{y.year}}?</span></span>
-<textarea rows="4" value="{{draft}}" onChange="{{onDraft}}" placeholder="{{t.visionPh}}" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; resize: vertical"></textarea>
+
+<form style="margin-top: 24px; background: var(--surface); border-radius: 6px; padding: 24px; display: flex; flex-wrap: wrap; gap: 28px 36px; align-items: flex-start">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px"><span><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; color: var(--heading)">{{t.visionH}}</span><br><span style="font-weight: 400; color: var(--muted)">{{t.visionPrompt}} {{y.year}}?</span></span>
+<textarea rows="6" value="{{draft}}" onChange="{{onDraft}}" placeholder="{{t.visionPh}}" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; resize: vertical"></textarea>
 </label>
-<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; gap: 12px">
-<label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.roleL}}<input type="text" value="{{role}}" onChange="{{onRole}}" placeholder="{{t.rolePh}}" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; min-width: 0"></label>
-<label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.cityL}}<input type="text" value="{{city}}" onChange="{{onCity}}" placeholder="Santiago" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; min-width: 0"></label>
+<label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.roleL}}<input type="text" value="{{role}}" onChange="{{onRole}}" placeholder="{{t.rolePh}}" maxlength="80" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; min-width: 0"></label>
+<label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.cityL}}<input type="text" value="{{city}}" onChange="{{onCity}}" placeholder="Santiago" maxlength="80" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; min-width: 0"></label>
 </div>
-<button type="button" onClick="{{addVision}}" style="min-height: 46px; padding: 0 20px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.addBtn}}</button>
-</div>
-<p style="flex: 1 1 100%; margin: 0; font-size: 13px; color: var(--muted)">{{t.picHint}}</p>
-</form>
-</section>
+<button type="button" onClick="{{addVision}}" disabled="{{rendering}}" style="align-self: flex-start; min-height: 46px; padding: 0 20px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.addBtn}}</button>
+<sc-if value="{{visionMsg}}"><p role="status" style="margin: 0; font-size: 15px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{visionMsg}}</p></sc-if>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">{{t.picHint}}</p>
 
-<section id="video" style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-<div style="flex: 1 1 420px; min-width: 0">
-<p style="margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
-<h1 style="margin: 0 0 20px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 50px; line-height: 1.1; color: var(--heading)">{{t.h1}}</h1>
-<p style="margin: 0 0 28px; font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; line-height: 1.5; color: var(--muted)">{{y.lede}}</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a href="#dialogue" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border-radius: 4px; text-decoration: none; font-weight: 600">{{t.cta1}}</a>
-<a href="#assumptions" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border: 1px solid var(--heading); color: var(--heading); border-radius: 4px; text-decoration: none; font-weight: 600">{{t.cta2}}</a>
+<div style="margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 20px; color: var(--heading)">{{t.askH}}</h3>
+<p style="margin: 0; font-size: 14px; color: var(--muted)">{{t.askHint}}</p>
+<div role="group" aria-label="{{t.askH}}" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{askers}}" as="a" hint-placeholder-count="3">
+<button type="button" onClick="{{a.pick}}" disabled="{{asking}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 22px; border: 1px solid var(--green); background: var(--paper); color: var(--green); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer"><img src="{{a.photo}}" alt="" width="32" height="32" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: center 20%">{{a.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{askNotice}}"><p role="status" style="margin: 0; font-size: 15px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{askNotice}}<sc-if value="{{askSignIn}}"> <a href="account.html">{{t.signIn}}</a></sc-if></p></sc-if>
+<sc-for list="{{comments}}" as="cm" hint-placeholder-count="0">
+<div style="display: flex; gap: 10px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--udd); border-radius: 8px; padding: 10px 14px">
+<img src="{{cm.photo}}" alt="" width="36" height="36" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: 0 0 auto">
+<div style="min-width: 0">
+<div style="font-size: 13px; font-weight: 700; color: var(--heading)">{{cm.who}} <span style="font-weight: 400; color: var(--muted)">{{cm.meta}}</span></div>
+<div class="{{cm.textClass}}" style="white-space: pre-line">{{cm.text}}</div>
 </div>
 </div>
-<div style="flex: 1 1 440px; min-width: 0">
-<div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--hdr); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--hdrFg)">
-<button type="button" aria-label="Play welcome video" style="width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--gold); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
-<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C9A46A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>
-</button>
-<div style="position: absolute; left: 20px; bottom: 16px; font-size: 14px; opacity: 0.85">Welcome video · 2:00 · Vik Murty, narrator</div>
+</sc-for>
 </div>
-<p style="margin: 10px 0 0; font-size: 14px; color: var(--muted)">{{t.videoNote}}</p>
 </div>
-</section>
 
-<section id="persona" style="margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--gold)">
-<p style="margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">01 · The persona</p>
-<h2 style="margin: 0 0 16px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 34px; color: var(--heading)">Meet [PERSONA NAME], professor of entrepreneurship and innovation</h2>
-<p style="margin: 0 0 32px; max-width: 720px">She teaches three different courses every week. She already uses AI to prepare, but her prep is neither fully shared across courses nor fully separate. [ONE-LINE BACKSTORY: institution type, country, years teaching]</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
-<div style="background: var(--surface); padding: 24px; border-radius: 6px">
-<div style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 44px; line-height: 1.1; color: var(--green)">3</div>
-<p style="margin: 6px 0 0">different courses each week, not sections of one course</p>
-</div>
-<div style="background: var(--surface); padding: 24px; border-radius: 6px">
-<div style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 44px; line-height: 1.1; color: var(--green)">40–65%</div>
-<p style="margin: 6px 0 0">of material shared across those three courses</p>
-</div>
-<div style="background: var(--surface); padding: 24px; border-radius: 6px">
-<div style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 44px; line-height: 1.1; color: var(--green)">2–2.5×</div>
-<p style="margin: 6px 0 0">the effort for a brand-new course versus one she has taught before</p>
-</div>
-</div>
-<p style="margin: 10px 0 0; font-size: 14px; color: var(--muted)">Figures above describe her today, in 2026.</p>
-<div style="margin-top: 28px; border: 1px solid var(--line); border-radius: 6px; padding: 24px 28px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline">
-<div style="flex: 0 0 auto; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 21px; color: var(--heading)">{{t.weekIn}} {{y.year}}</div>
-<p style="flex: 1 1 420px; margin: 0">{{y.week}}</p>
-</div>
-</section>
-
-<section id="future" style="margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--gold)">
-<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between">
-<p style="margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">02 · {{t.futureEyebrow}} · {{y.year}}</p>
-<span style="font-size: 13px; color: var(--muted)">Draft scenario · edit to match your research</span>
-</div>
-<h2 style="margin: 0 0 16px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 34px; color: var(--heading)">{{y.headline}}</h2>
-<p style="margin: 0 0 28px; max-width: 760px; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; line-height: 1.45; color: var(--heading)">{{y.quote}}</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
-<div style="background: var(--surface); border-radius: 6px; padding: 24px">
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green); margin-bottom: 8px">{{t.colPrep}}</div>
-<p style="margin: 0; font-size: 16px">{{y.prep}}</p>
-</div>
-<div style="background: var(--surface); border-radius: 6px; padding: 24px">
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green); margin-bottom: 8px">{{t.colStudents}}</div>
-<p style="margin: 0; font-size: 16px">{{y.students}}</p>
-</div>
-<div style="background: var(--surface); border-radius: 6px; padding: 24px">
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green); margin-bottom: 8px">{{t.colInst}}</div>
-<p style="margin: 0; font-size: 16px">{{y.institution}}</p>
-</div>
-</div>
-</section>
-
-<section id="assumptions" style="margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--gold)">
-<p style="margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">03 · Assumptions to test</p>
-<h2 style="margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 34px; color: var(--heading)">Three assumptions you can prove wrong</h2>
-<p style="margin: 0 0 32px; max-width: 720px">Each one says what would have to be true, and how you would know in three to five years. Tell us which ones you would bet against.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
-<div style="border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">Assumption 1 · Testable at 3 years</div>
-<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--heading)">Prep time will shift from producing material to curating it</h3>
-<p style="margin: 0; font-size: 16px">Faculty will spend less time drafting and more time selecting, verifying and adapting AI-generated material.</p>
-<p style="margin: 0; font-size: 14px; color: var(--muted)">We'd know if: [SIGNAL]</p>
-<p style="margin: 0; font-size: 13px; font-weight: 600; color: var(--heading); padding-top: 10px; border-top: 1px solid var(--line)">{{y.year}}: {{y.a1}}</p>
-</div>
-<div style="border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">Assumption 2 · Testable at [3/5] years</div>
-<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--heading)">[ASSUMPTION 2 HEADLINE]</h3>
-<p style="margin: 0; font-size: 16px">[One or two sentences on what has to be true.]</p>
-<p style="margin: 0; font-size: 14px; color: var(--muted)">We'd know if: [SIGNAL]</p>
-<p style="margin: 0; font-size: 13px; font-weight: 600; color: var(--heading); padding-top: 10px; border-top: 1px solid var(--line)">{{y.year}}: {{y.a2}}</p>
-</div>
-<div style="border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">Assumption 3 · Testable at [3/5] years</div>
-<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--heading)">[ASSUMPTION 3 HEADLINE]</h3>
-<p style="margin: 0; font-size: 16px">[One or two sentences on what has to be true.]</p>
-<p style="margin: 0; font-size: 14px; color: var(--muted)">We'd know if: [SIGNAL]</p>
-<p style="margin: 0; font-size: 13px; font-weight: 600; color: var(--heading); padding-top: 10px; border-top: 1px solid var(--line)">{{y.year}}: {{y.a3}}</p>
-</div>
-</div>
-</section>
-
-<section id="forecast" style="margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--gold)">
-<p style="margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">04 · {{t.fcEyebrow}}</p>
-<h2 style="margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 34px; color: var(--heading)">{{t.fcH}} {{y.year}}{{t.fcHEnd}}</h2>
-<p style="margin: 0 0 32px; max-width: 760px">{{t.fcIntro}}</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px">
+<div role="group" aria-label="{{t.fcEyebrow}}" style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 22px; color: var(--heading)">{{t.fcH}} {{y.year}}{{t.fcHEnd}}</h3>
+<p style="margin: 0; font-size: 14px; color: var(--muted)">{{t.fcIntro}}</p>
 <sc-for list="{{factors}}" as="f" hint-placeholder-count="5">
-<div style="border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline">
+<div style="background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{f.num}} · {{f.name}}</span>
-</div>
-<div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 19px; line-height: 1.35; color: var(--heading)">{{f.q}}</div>
-<div style="min-height: 52px; font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--ink)">{{f.current}}</div>
+<div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.35; color: var(--heading)">{{f.q}}</div>
+<div style="font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink)">{{f.current}}</div>
 <input type="range" min="0" max="4" step="1" value="{{f.value}}" onChange="{{f.onChange}}" aria-label="{{f.name}}" style="width: 100%; height: 28px; margin: 0; accent-color: var(--green); background: transparent; cursor: pointer">
-<div style="display: flex; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 1.35; color: var(--muted)">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 1.35; color: var(--muted)">
 <span style="max-width: 45%">{{f.low}}</span>
 <span style="max-width: 45%; text-align: right">{{f.high}}</span>
 </div>
-<div style="margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: 14px">
-<span style="color: var(--muted)">{{t.fcAuthor}}</span>
-<span style="font-weight: 600; color: var(--udd)">{{f.author}}</span>
-<sc-if value="{{f.same}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{t.fcSame}}</span></sc-if>
-</div>
+<div style="font-size: 13px; color: var(--muted)">{{t.fcAuthor}} <span style="font-weight: 600; color: var(--udd)">{{f.author}}</span><sc-if value="{{f.same}}" hint-placeholder-val="{{ false }}"> · <span style="font-weight: 700; color: var(--green)">{{t.fcSame}}</span></sc-if></div>
 </div>
 </sc-for>
-<div style="background: var(--surface); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 16px">
-<div style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 24px; line-height: 1.3; color: var(--heading)">{{compareText}}</div>
-<p style="margin: 0; font-size: 15px; color: var(--muted)">{{t.fcNote}}</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a href="#dialogue" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border-radius: 4px; text-decoration: none; font-weight: 600">{{t.fcShare}}</a>
-<button type="button" onClick="{{resetForecast}}" style="min-height: 46px; padding: 0 20px; border: 1px solid var(--heading); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.fcReset}}</button>
+<div style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 18px; line-height: 1.3; color: var(--heading)">{{compareText}}</div>
+<button type="button" onClick="{{resetForecast}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border: 1px solid var(--heading); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.fcReset}}</button>
 </div>
-</div>
-</div>
-</section>
-
-<section id="dialogue" style="margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--gold)">
-<p style="margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">05 · {{t.dialogueEyebrow}}</p>
-<h2 style="margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 34px; color: var(--heading)">Agree, disagree, or ask a question</h2>
-<p style="margin: 0 0 32px; max-width: 720px">This page is for professors who teach entrepreneurship or innovation. Responses are shown with your role and city, never your email. Puedes responder en español o en inglés.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
-
-<form style="flex: 1 1 380px; min-width: 0; background: var(--surface); border-radius: 6px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-weight: 600; font-size: 15px">Your reaction</span>
-<div role="group" aria-label="Your reaction" style="display: flex; flex-wrap: wrap; gap: 8px">
-<sc-for list="{{stances}}" as="s" hint-placeholder-count="3">
-<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="{{s.style}}">{{s.label}}</button>
-</sc-for>
-</div>
-</div>
-<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Which section?
-<input type="text" placeholder="e.g. Assumption 1" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400">
-</label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Your response
-<textarea rows="4" placeholder="What would you push back on?" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; resize: vertical"></textarea>
-</label>
-<div style="display: flex; flex-wrap: wrap; gap: 16px">
-<label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Role
-<input type="text" placeholder="Innovation faculty" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400">
-</label>
-<label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">City
-<input type="text" placeholder="Santiago" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400">
-</label>
-</div>
-<button type="button" style="align-self: flex-start; min-height: 46px; padding: 0 24px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">Post response</button>
 </form>
 
-<div style="flex: 1.2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
-<h3 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 22px; color: var(--heading)">What learners are saying</h3>
-<span style="font-size: 14px; color: var(--muted)">[N] of 5 learner responses</span>
-</div>
-<sc-for list="{{visionList}}" as="v" hint-placeholder-count="0">
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px">
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px">
+<section id="latest" aria-label="{{t.latestH}}" style="margin-top: 32px">
+<h2 style="margin: 0 0 14px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 26px; color: var(--heading)">{{t.latestH}}</h2>
+<sc-if value="{{noRecent}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; color: var(--muted)">{{t.latestEmpty}}</p></sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+<sc-for list="{{recent}}" as="v" hint-placeholder-count="0">
+<article style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center">
 <span style="font-weight: 600; color: var(--udd)">{{v.who}}</span>
 <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--udd); color: var(--udd)">{{v.tag}}</span>
+</div>
 <span style="font-size: 13px; color: var(--muted)">{{v.when}}</span>
-</div>
 <p style="margin: 0; white-space: pre-line">{{v.text}}</p>
-</div>
+</article>
 </sc-for>
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px">
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px">
-<span style="font-weight: 600; color: var(--udd)">[Learner role · City]</span>
-<span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--udd); color: var(--udd)">Disagree</span>
-<span style="font-size: 13px; color: var(--muted)">on Assumption 1</span>
 </div>
-<p style="margin: 0">[Learner response appears here, quoted as they wrote it.]</p>
-<div style="margin-top: 12px; padding: 12px 14px; border-radius: 4px; background: var(--paper)">
-<span style="font-weight: 600; color: var(--green); font-size: 15px">Vik Murty · author</span>
-<p style="margin: 4px 0 0; font-size: 16px">[Your reply, to keep the dialogue going.]</p>
-</div>
-</div>
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px">
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px">
-<span style="font-weight: 600; color: var(--udd)">[Learner role · City]</span>
-<span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--udd); color: var(--udd)">Question</span>
-<span style="font-size: 13px; color: var(--muted)">on the persona</span>
-</div>
-<p style="margin: 0">[Learner response appears here, quoted as they wrote it.]</p>
-</div>
-</div>
-
-</div>
+</section>
 </section>
 </main>
 
@@ -329,11 +194,26 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":5600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":2600}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { dark: null, lang: 'en', stance: 'agree', yearIdx: 0, preds: {}, visions: [], draft: '', role: '', city: '', rendering: false, showOff: {}, view: 'aerial' };
+    this.state = { dark: null, lang: 'en', yearIdx: 0, preds: {}, visions: [], remote: [], remoteLoaded: false,
+      draft: '', role: '', city: '', rendering: false, showOff: {}, visionMsg: '',
+      comments: [], asking: false, askNotice: '', askSignIn: false, lastVision: '' };
+  }
+  componentDidMount() {
+    // The backend bridge (js/tango-bridge.js) loads after the page. Without it (e.g. in Claude Design)
+    // visions stay on this device and the experts' comments are not available.
+    var self = this;
+    var load = function () {
+      var b = window.FAH && window.FAH.tango;
+      if (!b || self.state.remoteLoaded) return;
+      self.state.remoteLoaded = true;
+      b.recentVisions(10).then(function (rows) { self.setState({ remote: rows }); });
+    };
+    window.addEventListener('fah:tango-auth', function () { load(); self.forceUpdate(); });
+    load();
   }
   renderVals() {
     var dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
@@ -341,27 +221,41 @@ class Component extends DCLogic {
     var self = this;
     var copy = {
       en: {
-        nav1: 'Welcome', site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Tool Kit', site5: 'Talk', nav2: 'Persona', nav3: 'Preferred future', nav4: 'Assumptions', nav5: 'Dialogue', picLabel: 'Latest vision for', picEmpty: 'No visions yet. Write one below and the picture re-renders with it.', rendering: 'Re-rendering the picture with your vision\u2026', rerender: 'Re-render with another vision', photoCredit: 'Photos: Universidad del Desarrollo', vAerial: 'Aerial', vBuilding: 'Building', vClassroom: 'Classroom', photoToday: 'Campus today', photoFuture: 'UDD photo, edited to imagine', visionH: 'Picture this future', visionPrompt: 'What does learning look like in', visionPh: 'Write a paragraph about the future you expect or want\u2026', roleL: 'Role', rolePh: 'Innovation faculty', cityL: 'City', addBtn: 'Add my vision to the picture', picHint: 'Your vision is captioned on the picture for this year and joins the dialogue below. Re-render to cycle through everyone\u2019s visions.', visionTag: 'Vision', visitor: 'Visitor', justNow: 'just now', nav6: 'Your forecast', dialogueEyebrow: 'Dialogue',
+        nav1: 'Welcome', site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Tool Kit', site5: 'Talk', nav2: 'Persona', nav3: 'Preferred future', nav4: 'Assumptions', nav5: 'Dialogue', picLabel: 'Latest vision for', picEmpty: 'No visions yet for this year. Write one below and the pictures re-render with it.', rendering: 'Re-rendering the pictures with this vision\u2026', rerender: 'Re-render with another vision', photoCredit: 'Photos: Universidad del Desarrollo', vAerial: 'Aerial', vBuilding: 'Building', vClassroom: 'Classroom', photoToday: 'Campus today', photoFuture: 'UDD photo, edited to imagine', visionH: 'Picture this future', visionPrompt: 'What does learning look like in', visionPh: 'Write a paragraph about the future you expect or want\u2026', roleL: 'Role', rolePh: 'Innovation faculty', cityL: 'City', addBtn: 'Add my vision to the pictures', picHint: 'Your vision is shown with the pictures for this year and under Latest visions. Re-render to cycle through everyone\u2019s visions.', visionTag: 'Vision', visitor: 'Visitor', justNow: 'just now', nav6: 'Your forecast', dialogueEyebrow: 'Dialogue',
         fcEyebrow: 'Your forecast', fcH: 'What do you predict for', fcHEnd: '?',
-        fcIntro: 'Move the five sliders to make your own forecast for the year chosen on the timeline above. Then compare it with the author\u2019s draft view and tell us where you differ.',
+        fcIntro: 'Move the five sliders to make your own forecast for the year chosen on the timeline, and compare it with the author\u2019s draft view.',
         fcAuthor: 'Author\u2019s draft view:', fcSame: 'Same as yours', fcNote: 'Your forecast is saved per year, so you can slide through the timeline and predict each one.', fcShare: 'Share my forecast', fcReset: 'Reset this year',
         eyebrow: 'Preferred Futures · For entrepreneurship and innovation faculty',
         h1: 'Teaching in the age of AI assistants',
         cta1: 'Join the dialogue', cta2: 'Read the assumptions',
         videoNote: 'Start here: a two-minute welcome and why this future is worth debating.',
         sliderLabel: 'Move through time', weekIn: 'Her week in', futureEyebrow: 'The preferred future',
+        introLabel: 'Introduction', introLede: 'Preferred Futures asks how professors of entrepreneurship and innovation will teach with AI. Travel to 2030, picture it, and test your vision with three synthetic experts.', introCta: 'Picture the future',
+        videoH: 'Welcome to facultyaihub', videoFallback: 'Your browser can\u2019t play this video. Download it.', chooseYear: 'Choose a year', pictureLabel: 'The future, pictured',
+        latestH: 'Latest visions', latestEmpty: 'No visions yet. Write the first one above.', localTag: 'Only on this device · sign in to share it',
+        askH: 'What do the synthetic experts think?', askHint: 'Ask one expert at a time to comment on the vision you wrote. The experts are synthetic personas, not real people.',
+        needVision: 'Write your vision first.', signInAsk: 'Sign in to get the experts\u2019 comments.', signIn: 'Sign in', thinking: 'is thinking\u2026', synthShort: 'synthetic',
+        saved: 'Saved and shared with other visitors.', savedLocal: 'Shown only on this device. Sign in to share your vision.', saveError: 'Your vision could not be saved. Try again in a moment.',
+        limitNote: 'You reached today\u2019s limit of AI replies. Come back tomorrow.', budgetNote: 'This month\u2019s AI budget is used up.', aiOffNote: 'AI replies are switched off right now.', aiErrorNote: 'The expert could not answer just now. Try again in a moment.',
         colPrep: 'Course prep', colStudents: 'Students', colInst: 'Institutions'
       },
       es: {
-        nav1: 'Bienvenida', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro', nav2: 'Persona', nav3: 'Futuro preferido', nav4: 'Supuestos', nav5: 'Diálogo', picLabel: 'Última visión para', picEmpty: 'Aún no hay visiones. Escribe una abajo y la imagen se actualiza con ella.', rendering: 'Redibujando la imagen con tu visión\u2026', rerender: 'Mostrar otra visión', photoCredit: 'Fotos: Universidad del Desarrollo', vAerial: 'Vista aérea', vBuilding: 'Edificio', vClassroom: 'Sala de clases', photoToday: 'El campus hoy', photoFuture: 'Foto UDD editada para imaginar', visionH: 'Imagina este futuro', visionPrompt: '¿Cómo será aprender en', visionPh: 'Escribe un párrafo sobre el futuro que esperas o deseas\u2026', roleL: 'Rol', rolePh: 'Docente de innovación', cityL: 'Ciudad', addBtn: 'Agregar mi visión a la imagen', picHint: 'Tu visión aparece en la imagen de este año y se suma al diálogo de abajo. Usa el botón para recorrer las visiones de todos.', visionTag: 'Visión', visitor: 'Visitante', justNow: 'recién', nav6: 'Tu pronóstico', dialogueEyebrow: 'Diálogo',
+        nav1: 'Bienvenida', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro', nav2: 'Persona', nav3: 'Futuro preferido', nav4: 'Supuestos', nav5: 'Diálogo', picLabel: 'Última visión para', picEmpty: 'Aún no hay visiones para este año. Escribe una abajo y las imágenes se actualizan con ella.', rendering: 'Redibujando las imágenes con esta visión\u2026', rerender: 'Mostrar otra visión', photoCredit: 'Fotos: Universidad del Desarrollo', vAerial: 'Vista aérea', vBuilding: 'Edificio', vClassroom: 'Sala de clases', photoToday: 'El campus hoy', photoFuture: 'Foto UDD editada para imaginar', visionH: 'Imagina este futuro', visionPrompt: '¿Cómo será aprender en', visionPh: 'Escribe un párrafo sobre el futuro que esperas o deseas\u2026', roleL: 'Rol', rolePh: 'Docente de innovación', cityL: 'Ciudad', addBtn: 'Agregar mi visión a las imágenes', picHint: 'Tu visión aparece junto a las imágenes de este año y en Últimas visiones. Usa el botón para recorrer las visiones de todos.', visionTag: 'Visión', visitor: 'Visitante', justNow: 'recién', nav6: 'Tu pronóstico', dialogueEyebrow: 'Diálogo',
         fcEyebrow: 'Tu pronóstico', fcH: '¿Qué predices para', fcHEnd: '?',
-        fcIntro: 'Mueve los cinco deslizadores para hacer tu propio pronóstico del año elegido en la línea de tiempo. Luego compáralo con la visión preliminar del autor y cuéntanos en qué difieres.',
+        fcIntro: 'Mueve los cinco deslizadores para hacer tu propio pronóstico del año elegido en la línea de tiempo y compáralo con la visión preliminar del autor.',
         fcAuthor: 'Visión preliminar del autor:', fcSame: 'Igual que la tuya', fcNote: 'Tu pronóstico se guarda por año, así que puedes recorrer la línea de tiempo y predecir cada uno.', fcShare: 'Compartir mi pronóstico', fcReset: 'Reiniciar este año',
         eyebrow: 'Futuros Preferidos · Para docentes de emprendimiento e innovación',
         h1: 'Enseñar en la era de los asistentes de IA',
         cta1: 'Únete al diálogo', cta2: 'Lee los supuestos',
         videoNote: 'Comienza aquí: una bienvenida de dos minutos y por qué vale la pena debatir este futuro.',
         sliderLabel: 'Viaja en el tiempo', weekIn: 'Su semana en', futureEyebrow: 'El futuro preferido',
+        introLabel: 'Introducción', introLede: 'Futuros Preferidos se pregunta cómo enseñarán con IA los profesores de emprendimiento e innovación. Viaja a 2030, imagínalo y pon a prueba tu visión con tres expertos sintéticos.', introCta: 'Imagina el futuro',
+        videoH: 'Bienvenido a facultyaihub', videoFallback: 'Tu navegador no puede reproducir este video. Descárgalo.', chooseYear: 'Elige un año', pictureLabel: 'El futuro, en imágenes',
+        latestH: 'Últimas visiones', latestEmpty: 'Aún no hay visiones. Escribe la primera arriba.', localTag: 'Solo en este dispositivo · inicia sesión para compartirla',
+        askH: '¿Qué opinan los expertos sintéticos?', askHint: 'Pide a un experto a la vez que comente la visión que escribiste. Los expertos son personas sintéticas, no reales.',
+        needVision: 'Primero escribe tu visión.', signInAsk: 'Inicia sesión para recibir los comentarios de los expertos.', signIn: 'Iniciar sesión', thinking: 'está pensando\u2026', synthShort: 'sintética',
+        saved: 'Guardada y compartida con otros visitantes.', savedLocal: 'Se muestra solo en este dispositivo. Inicia sesión para compartir tu visión.', saveError: 'No se pudo guardar tu visión. Inténtalo de nuevo en un momento.',
+        limitNote: 'Llegaste al límite de respuestas con IA de hoy. Vuelve mañana.', budgetNote: 'Se usó el presupuesto de IA de este mes.', aiOffNote: 'Las respuestas con IA están apagadas en este momento.', aiErrorNote: 'El experto no pudo responder ahora. Inténtalo de nuevo en un momento.',
         colPrep: 'Preparación', colStudents: 'Estudiantes', colInst: 'Instituciones'
       }
     };
@@ -462,9 +356,19 @@ class Component extends DCLogic {
           institution: 'Redes de docentes de distintas escuelas co-administran módulos compartidos y los mantienen al día juntos.',
           a1: 'Si se cumplió: redactar ya no es tarea del profesor.', a2: '[Estado del Supuesto 2 en 2050]', a3: '[Estado del Supuesto 3 en 2050]' } }
     ];
-    var idx = this.state.yearIdx;
-    var cur = years[idx];
-    var y = Object.assign({ year: cur.year }, cur[lang]);
+    // Years shown on the timeline (indexes into `years`). 2035, 2040 and 2050 keep their texts here and their
+    // pictures in images/: add 2, 3 or 4 back to this list to show them again.
+    var ACTIVE_YEARS = [0, 1];
+    // The timeline starts in 2027 (confirmed by Vik). Until 2027 has its own texts and pictures, it shows the
+    // starting-point scenario and photos of years[0] (files *-2026.jpg).
+    var YEAR_LABELS = { 0: { year: '2027', en: 'Starting point', es: 'Punto de partida' } };
+    var yearOf = function (i) { return YEAR_LABELS[i] ? YEAR_LABELS[i].year : years[i].year; };
+    var tagOf = function (i) { return YEAR_LABELS[i] ? YEAR_LABELS[i][lang] : years[i][lang].tag; };
+    var idx = ACTIVE_YEARS.indexOf(this.state.yearIdx) >= 0 ? this.state.yearIdx : ACTIVE_YEARS[0];
+    var photoYear = years[idx].year;
+    var cur = Object.assign({}, years[idx], { year: yearOf(idx) });
+    var y = Object.assign({ year: cur.year }, cur[lang], { tag: tagOf(idx) });
+    var T = copy[lang];
     var factorDefs = [
       { id: 'ai', author: [0, 1, 2, 3, 4],
         en: { name: 'AI capability', q: 'How powerful will AI be?', stops: ['Today’s assistants', 'Expert-level in many tasks', 'Autonomous agents doing whole jobs', 'AGI: human-level across most work', 'Superintelligence (SI)'] },
@@ -528,31 +432,45 @@ class Component extends DCLogic {
         { en: 'Small groups with a mentor; the professor vouches for what each learner can actually do.', es: 'Grupos pequeños con un mentor; el profesor respalda lo que cada estudiante realmente sabe hacer.' }
       ]
     };
-    var view = this.state.view;
-    var visions = this.state.visions;
-    var yearVisions = visions.filter(function (v) { return v.idx === idx; });
+
+    var bridge = window.FAH && window.FAH.tango;
+    var signedIn = Boolean(bridge && bridge.ready && bridge.signedIn);
+    var fmtWhen = function (iso) {
+      return new Date(iso).toLocaleDateString(lang === 'es' ? 'es-CL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+    var whoOf = function (v) { var parts = [v.role, v.city].filter(function (x) { return x; }); return parts.length ? parts.join(' · ') : T.visitor; };
+
+    // Visions: the ones written here and not saved (newest first), then the shared ones from the database.
+    var local = this.state.visions.filter(function (v) { return !v.saved; }).slice().reverse()
+      .map(function (v) { return { year: v.year, text: v.text, role: v.role, city: v.city, when: T.localTag }; });
+    var shared = this.state.remote.map(function (r) {
+      return { year: r.year, text: r.content, role: r.role, city: r.city, when: fmtWhen(r.created_at) };
+    });
+    var all = local.concat(shared);
+    var yearVisions = all.filter(function (v) { return v.year === cur.year; });
     var off = this.state.showOff[idx] || 0;
     var nY = yearVisions.length;
-    var latest = nY ? yearVisions[((nY - 1 - off) % nY + nY) % nY] : null;
-    var T = copy[lang];
-    var whoOf = function (v) { var parts = [v.role, v.city].filter(function (x) { return x; }); return parts.length ? parts.join(' · ') : T.visitor; };
-    var latestText = latest ? (latest.text.length > 180 ? latest.text.slice(0, 177) + '…' : latest.text) : '';
-    var n = yearVisions.length;
+    var latest = nY ? yearVisions[off % nY] : null;
+    var latestText = latest ? (latest.text.length > 220 ? latest.text.slice(0, 217) + '…' : latest.text) : '';
     var countText = lang === 'es'
-      ? (n === 1 ? '1 visión en esta imagen' : n + ' visiones en esta imagen')
-      : (n === 1 ? '1 vision in this picture' : n + ' visions in this picture');
+      ? (nY === 1 ? '1 visión para este año' : nY + ' visiones para este año')
+      : (nY === 1 ? '1 vision for this year' : nY + ' visions for this year');
+
+    // The three pictures of the chosen year, side by side.
     var viewNames = { aerial: T.vAerial, building: T.vBuilding, classroom: T.vClassroom };
-    var picAlt = (lang === 'es' ? 'Foto del campus UDD San Carlos de Apoquindo: ' : 'Photo of the UDD San Carlos de Apoquindo campus: ') + viewNames[view];
-    var viewCaption = VIEWCAP[view][idx][lang];
-    var photoNote = idx === 0 ? T.photoToday + ' · ' + viewNames[view] : T.photoFuture + ' ' + cur.year + ' · ' + viewNames[view];
-    var views = ['aerial', 'building', 'classroom'].map(function (k) {
-      var on = k === view;
-      return { label: viewNames[k], on: on, pick: function () { self.setState({ view: k }); },
-        style: 'min-height: 44px; padding: 0 18px; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--heading); ' + (on ? 'background: var(--heading); color: var(--paper)' : 'background: transparent; color: var(--heading)') };
+    var VIEWS = [['aerial', 'center'], ['building', 'center 40%'], ['classroom', 'center 45%']];
+    var pics = VIEWS.map(function (v) {
+      var k = v[0];
+      return { src: 'images/' + k + '-' + photoYear + '.jpg', pos: v[1],
+        alt: (lang === 'es' ? 'Foto del campus UDD San Carlos de Apoquindo: ' : 'Photo of the UDD San Carlos de Apoquindo campus: ') +
+          viewNames[k] + (idx === 0 ? '' : ' · ' + T.photoFuture + ' ' + cur.year),
+        note: (idx === 0 ? T.photoToday : T.photoFuture + ' ' + cur.year) + ' · ' + viewNames[k],
+        caption: VIEWCAP[k][idx][lang] };
     });
-    var visionList = visions.slice().reverse().map(function (v) {
-      return { who: whoOf(v), tag: T.visionTag + ' · ' + years[v.idx].year, when: T.justNow, text: v.text };
+    var recent = all.slice(0, 5).map(function (v) {
+      return { who: whoOf(v), tag: T.visionTag + ' · ' + v.year, when: v.when, text: v.text };
     });
+
     var startRender = function (after) {
       self.setState({ rendering: true });
       setTimeout(function () { after(); }, 1100);
@@ -561,47 +479,77 @@ class Component extends DCLogic {
       return 'min-height: 36px; padding: 0 12px; border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
         (on ? 'background: var(--gold); color: #12161D' : 'background: transparent; color: var(--hdrFg)');
     };
-    var ticks = years.map(function (d, i) {
+    var ticks = ACTIVE_YEARS.map(function (i) {
       var on = i === idx;
       return {
-        label: d.year, on: on,
+        label: yearOf(i) + ' · ' + tagOf(i), on: on,
         pick: function () { self.setState({ yearIdx: i }); },
         style: 'min-height: 44px; min-width: 64px; padding: 0 10px; border-radius: 4px; border: none; font: inherit; font-size: 15px; cursor: pointer; ' +
           (on ? 'background: var(--green); color: var(--onGreen); font-weight: 700' : 'background: transparent; color: var(--ink); font-weight: 600')
       };
     });
-    var stanceDefs = lang === 'es'
-      ? [['agree', 'De acuerdo'], ['disagree', 'En desacuerdo'], ['question', 'Pregunta']]
-      : [['agree', 'Agree'], ['disagree', 'Disagree'], ['question', 'Question']];
-    var stances = stanceDefs.map(function (d) {
-      var on = self.state.stance === d[0];
-      return {
-        label: d[1], on: on,
-        pick: function () { self.setState({ stance: d[0] }); },
-        style: 'min-height: 44px; padding: 0 18px; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--green); ' +
-          (on ? 'background: var(--green); color: var(--onGreen)' : 'background: transparent; color: var(--green)')
-      };
+
+    // The synthetic experts comment on the vision, one at a time, after 2-3 seconds of "thinking".
+    var EXPERTS = {
+      dean: { name: 'Marisol Echeverría-Hale', en: { role: 'Dean', ask: 'Ask the dean' }, es: { role: 'Decana', ask: 'Preguntar a la decana' } },
+      researcher: { name: 'Tomás Alvarenga', en: { role: 'Researcher', ask: 'Ask the researcher' }, es: { role: 'Investigador', ask: 'Preguntar al investigador' } },
+      practitioner: { name: 'Valentina Moreau', en: { role: 'Practitioner', ask: 'Ask the practitioner' }, es: { role: 'Practicante', ask: 'Preguntar a la practicante' } }
+    };
+    var MODEL_LABELS = { 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5', 'claude-haiku-4-5-20251001': 'Claude Haiku 4.5' };
+    var NOTICES = { daily_limit: T.limitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, signed_out: T.signInAsk };
+    var ask = function (k) {
+      if (self.state.asking) return;
+      var text = (self.state.draft || '').trim() || self.state.lastVision;
+      if (!text) { self.setState({ askNotice: T.needVision, askSignIn: false }); return; }
+      if (!bridge || !signedIn) { self.setState({ askNotice: T.signInAsk, askSignIn: Boolean(bridge) }); return; }
+      var key = Date.now() + k, started = Date.now(), think = 2000 + Math.random() * 1000;
+      self.setState({ asking: true, askNotice: '', askSignIn: false, comments: self.state.comments.concat([{ key: key, from: k, thinking: true }]) });
+      bridge.send({ kind: 'vision', personas: [k], text: text.slice(0, 1200), lang: lang, year: cur.year }).then(function (res) {
+        setTimeout(function () {
+          var ok = res && res.status === 'ok' && res.replies && res.replies.length > 0;
+          var comments = self.state.comments.map(function (c) {
+            return c.key !== key ? c : (ok ? { key: key, from: k, text: res.replies[0].text, model: res.replies[0].model } : null);
+          }).filter(function (c) { return c; });
+          self.setState({ comments: comments, asking: false, askNotice: ok ? '' : (NOTICES[res && res.reason] || T.aiErrorNote) });
+        }, Math.max(0, think - (Date.now() - started)));
+      });
+    };
+    var askers = ['dean', 'researcher', 'practitioner'].map(function (k) {
+      return { label: EXPERTS[k][lang].ask, photo: 'images/persona-' + k + '.jpg', pick: function () { ask(k); } };
     });
+    var comments = this.state.comments.map(function (c) {
+      var E = EXPERTS[c.from];
+      return { photo: 'images/persona-' + c.from + '.jpg', who: E.name + ' · ' + E[lang].role + ' (' + T.synthShort + ')',
+        meta: c.thinking ? '' : '· ' + (MODEL_LABELS[c.model] || c.model || ''),
+        text: c.thinking ? E.name.split(' ')[0] + ' ' + T.thinking : c.text, textClass: c.thinking ? 'pf-thinking' : '' };
+    });
+
     return {
-      t: copy[lang], y: y, yearIdx: idx, ticks: ticks, factors: factors, compareText: compareText,
-      show_aerial_0: view === 'aerial' && idx === 0, show_aerial_1: view === 'aerial' && idx === 1, show_aerial_2: view === 'aerial' && idx === 2, show_aerial_3: view === 'aerial' && idx === 3, show_aerial_4: view === 'aerial' && idx === 4,
-      show_building_0: view === 'building' && idx === 0, show_building_1: view === 'building' && idx === 1, show_building_2: view === 'building' && idx === 2, show_building_3: view === 'building' && idx === 3, show_building_4: view === 'building' && idx === 4,
-      show_classroom_0: view === 'classroom' && idx === 0, show_classroom_1: view === 'classroom' && idx === 1, show_classroom_2: view === 'classroom' && idx === 2, show_classroom_3: view === 'classroom' && idx === 3, show_classroom_4: view === 'classroom' && idx === 4,
-      views: views, viewCaption: viewCaption, photoNote: photoNote,
-      picAlt: picAlt, hasLatest: !!latest, noLatest: !latest,
-      latestText: latestText, latestWho: latest ? whoOf(latest) : '',
-      countText: countText, rendering: this.state.rendering, visionList: visionList,
-      draft: this.state.draft, role: this.state.role, city: this.state.city,
+      t: T, y: y, ticks: ticks, rangeMax: ACTIVE_YEARS.length - 1, rangePos: ACTIVE_YEARS.indexOf(idx),
+      factors: factors, compareText: compareText, pics: pics,
+      hasLatest: !!latest, noLatest: !latest, latestText: latestText, latestWho: latest ? whoOf(latest) : '',
+      countText: countText, rendering: this.state.rendering, recent: recent, noRecent: recent.length === 0,
+      draft: this.state.draft, role: this.state.role, city: this.state.city, visionMsg: this.state.visionMsg,
+      askers: askers, comments: comments, asking: this.state.asking, askNotice: this.state.askNotice, askSignIn: this.state.askSignIn,
       onDraft: function (e) { self.setState({ draft: e.target.value }); },
       onRole: function (e) { self.setState({ role: e.target.value }); },
       onCity: function (e) { self.setState({ city: e.target.value }); },
       addVision: function () {
         var text = (self.state.draft || '').trim();
         if (!text || self.state.rendering) return;
-        var v = { idx: idx, text: text.slice(0, 1200), role: (self.state.role || '').trim(), city: (self.state.city || '').trim() };
+        var v = { year: cur.year, text: text.slice(0, 1200), role: (self.state.role || '').trim().slice(0, 80), city: (self.state.city || '').trim().slice(0, 80), saved: false };
         startRender(function () {
           var so = Object.assign({}, self.state.showOff); so[idx] = 0;
-          self.setState({ visions: self.state.visions.concat([v]), draft: '', rendering: false, showOff: so });
+          self.setState({ visions: self.state.visions.concat([v]), draft: '', rendering: false, showOff: so, lastVision: v.text,
+            visionMsg: signedIn ? '' : T.savedLocal });
+          if (!signedIn) return;
+          bridge.saveVision({ year: v.year, content: v.text, role: v.role, city: v.city }).then(function (ok) {
+            if (!ok) { self.setState({ visionMsg: T.saveError }); return; }
+            bridge.recentVisions(10).then(function (rows) {
+              v.saved = true;
+              self.setState({ remote: rows, visions: self.state.visions.slice(), visionMsg: T.saved });
+            });
+          });
         });
       },
       rerender: function () {
@@ -612,15 +560,17 @@ class Component extends DCLogic {
         });
       },
       resetForecast: function () { var next = Object.assign({}, self.state.preds); delete next[idx]; self.setState({ preds: next }); },
-      onRange: function (e) { self.setState({ yearIdx: Math.max(0, Math.min(years.length - 1, parseInt(e.target.value, 10) || 0)) }); },
+      onRange: function (e) {
+        var pos = Math.max(0, Math.min(ACTIVE_YEARS.length - 1, parseInt(e.target.value, 10) || 0));
+        self.setState({ yearIdx: ACTIVE_YEARS[pos] });
+      },
       themeClass: dark ? 'dark' : '',
       themeLabel: dark ? (lang === 'es' ? 'Modo claro' : 'Light mode') : (lang === 'es' ? 'Modo oscuro' : 'Dark mode'),
       toggleTheme: function () { self.setState({ dark: !dark }); },
       isEs: lang === 'es', isEn: lang === 'en',
       esStyle: pill(lang === 'es'), enStyle: pill(lang === 'en'),
       setEs: function () { self.setState({ lang: 'es' }); },
-      setEn: function () { self.setState({ lang: 'en' }); },
-      stances: stances
+      setEn: function () { self.setState({ lang: 'en' }); }
     };
   }
 }

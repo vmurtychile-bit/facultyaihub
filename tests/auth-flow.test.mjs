@@ -77,9 +77,11 @@ try {
   const after = await admin(`/rest/v1/profiles?id=eq.${user.id}&select=role`);
   check(after.json?.[0]?.role === 'user', 'admin cannot change roles (only superadmin)');
 
-  r = await api('/rest/v1/app_settings?id=eq.true', { method: 'PATCH', token: boss.token, body: { ai_enabled: true } });
+  // Try to flip the switch, whatever its current value: it must stay as it was.
+  const before = (await admin('/rest/v1/app_settings?select=ai_enabled')).json?.[0]?.ai_enabled;
+  r = await api('/rest/v1/app_settings?id=eq.true', { method: 'PATCH', token: boss.token, body: { ai_enabled: !before } });
   const s = await admin('/rest/v1/app_settings?select=ai_enabled');
-  check(s.json?.[0]?.ai_enabled === false, 'admin cannot change global settings');
+  check(typeof before === 'boolean' && s.json?.[0]?.ai_enabled === before, 'admin cannot change global settings');
 } catch (e) {
   console.error('ERROR', e.message);
   failures++;
