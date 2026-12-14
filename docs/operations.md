@@ -32,6 +32,9 @@ npx supabase db query --remote -f supabase/tests/roles_test.sql
 # Accounts and roles through the public API, like a browser
 SUPABASE_SECRET_KEY=sb_secret_... node tests/auth-flow.test.mjs
 
+# Talk forum, expert turns, continuous mode and vision pictures (two clients, three roles)
+SUPABASE_SECRET_KEY=sb_secret_... node tests/forum-images.test.mjs
+
 # Supabase's own security review
 npx supabase db advisors --remote
 ```
@@ -39,7 +42,7 @@ npx supabase db advisors --remote
 Expected advisor warning: `admin_list_users()` is callable by signed-in users. That's intended: it checks
 the caller's role itself and returns emails only to admins.
 
-## Intro video (Time Machine)
+## Intro video (Intro page)
 
 The video lives in `webpages/media/`: `intro.mp4` and its poster `intro-poster.jpg` (a frame of the video).
 To replace it, overwrite both files keeping the same names (the poster is optional but should match the new video),
@@ -57,8 +60,9 @@ npx supabase functions deploy tango --remote=rvihvppcohqilaabrjhh --use-api --no
 - Secret `ANTHROPIC_API_KEY` lives in Supabase (Project > Edge Functions > Secrets). To replace it, write
   `ANTHROPIC_API_KEY=...` to a temporary file, run
   `npx supabase secrets set --env-file <file> --remote=rvihvppcohqilaabrjhh`, then delete the file.
-- The function also serves the Faculty Meeting (`kind: meeting`), Time Machine vision comments (`vision`) and
-  Talk debates (`debate`).
+- The function also serves the Faculty Meeting (`kind: meeting`), Time Machine vision comments (`vision`),
+  Talk forum expert turns (`forum`, limit `talk_turns_daily_limit` per user per day) and the admin continuous
+  mode (`forum_auto`: the server checks the caller is admin or superadmin, otherwise 403).
 - The AI only answers when "AI enabled" is on in `/admin`. The daily limit counts the user's AI replies since
   midnight (Chile time); the monthly budget sums the cost of every reply this month. When either is reached,
   Tango uses scripted replies.
@@ -68,6 +72,28 @@ npx supabase functions deploy tango --remote=rvihvppcohqilaabrjhh --use-api --no
   Tango falls back to scripted replies. To renew: Vik creates a new key in the workspace "facultyaihub", sends it through a
   one-time link, and it's stored with the `secrets set` command above. Credit is shared with Vik's other API use:
   keep the monthly budget in `/admin` below what's left (USD 20 to start).
+
+## Time Machine pictures (Edge Function `future-image`)
+
+- Code: `supabase/functions/future-image/index.ts`. Deploy:
+  `npx supabase functions deploy future-image --remote=rvihvppcohqilaabrjhh --use-api --no-verify-jwt`
+- Provider: Mistral, built-in `image_generation` tool (Agents and Conversations API), model `mistral-medium-latest`.
+  It needs the secret **`MISTRAL_API_KEY`** (an API key from console.mistral.ai with API credit, not a Le Chat
+  subscription). Store it like the Anthropic key: `MISTRAL_API_KEY=...` in a temporary file,
+  `npx supabase secrets set --env-file <file> --remote=rvihvppcohqilaabrjhh`, delete the file.
+- Without the key the function answers `fallback / image_provider_missing`: the vision is saved and shown without pictures.
+- Each vision gets three pictures once (about USD 0.10 each, so about USD 0.30 per vision), stored in the public bucket
+  `vision-images`. "Re-render" on the page only switches between visions that already have pictures.
+- Limits: `images_daily_limit` renders per user per day (default 3), and the monthly AI budget, which adds up Tango,
+  Talk and picture costs (`private.ai_spend_this_month()`).
+- Admins delete a vision and its pictures from `/admin` > Visions.
+
+## Talk forum
+
+- Table `talk_messages`: anyone can read; signed-in users write their own comments and delete them; admins delete any.
+  Expert messages are written only by the `tango` function.
+- Continuous mode: `/admin` > Continuous mode. The experts take turns in one thread (dean, researcher, practitioner),
+  up to 30 turns, until an admin stops it. Each turn costs like one Tango reply.
 
 ## Sign-in settings
 
