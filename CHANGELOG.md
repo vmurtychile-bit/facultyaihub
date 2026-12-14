@@ -7,7 +7,7 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 Changes requested by Vik on 14 Dec 2026 (round 1).
 
 ### Added
-- Intro page (`index.html`): the welcome video and introduction, now the home page. Old links `/#picture` and `/#latest` go to the Time Machine.
+- Intro page (`index.html`): the welcome video and introduction, now the home page. Vik's new welcome video (3:40) with a new poster replaces the provisional one; the text says "a short welcome". Old links `/#picture` and `/#latest` go to the Time Machine.
 - Time Machine: AI pictures for each vision. A signed-in user's vision gets three pictures (aerial, building, classroom) made once from the campus photo of that year and the vision's text, and stored in Storage (bucket `vision-images`). Edge Function `future-image` (Mistral image tool, secret `MISTRAL_API_KEY`), daily limit of renders per user (`images_daily_limit`, default 3).
 - Talk: an open forum. Everyone sees the same three threads with Vik's questions; signed-in users post comments and delete their own; anyone signed in can ask an expert for one message (`talk_turns_daily_limit`, default 20 per day). Table `talk_messages`.
 - Admin page: continuous mode (admins only) where the experts take turns in a Talk thread, up to 30 turns; moderation of visions (deletes the vision and its pictures); admins can change the daily limits. The AI switch and the monthly budget stay superadmin-only.

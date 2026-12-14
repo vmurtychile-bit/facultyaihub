@@ -55,7 +55,7 @@ Work is built on the `develop` branch and published to `main` in releases.
 - [x] Vik's adjustments of 13 Dec 2026: menu, Time Machine, Tango, Talk, Tool Kit (see `CHANGELOG.md`)
 - [x] Vik's introduction video (provisional), now on the Intro page
 - [x] Vik's round 1 of 14 Dec 2026: Intro page, menu, theme memory, Time Machine, Talk forum, Tango chat, Toolkit images
-- [ ] Replace it with the video recorded at Vik's office (same file name, see `docs/operations.md`)
+- [x] Replace it with Vik's new recording (3:40, 14 Dec 2026)
 - [ ] Texts and pictures of its own for 2027 (today it reuses the 2026 starting point)
 - [ ] Time Machine: fill in `[PERSONA NAME]` and backstory placeholders
 - [ ] Replace classroom photos with fictional people
