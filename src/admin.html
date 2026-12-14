@@ -42,11 +42,42 @@
           <label class="fah-check"><input type="checkbox" name="ai_enabled"><span data-t="aiEnabled"></span></label>
           <label><span data-t="tangoLimit"></span><input type="number" name="tango_daily_limit" min="0" max="1000" required></label>
           <label><span data-t="imagesLimit"></span><input type="number" name="images_daily_limit" min="0" max="100" required></label>
+          <label><span data-t="talkLimit"></span><input type="number" name="talk_turns_daily_limit" min="0" max="1000" required></label>
           <label><span data-t="budget"></span><input type="number" name="monthly_budget_usd" min="0" step="0.01" required></label>
         </div>
         <p class="fah-hint" id="settings-note"></p>
         <button class="fah-btn" type="submit" data-t="saveSettings"></button>
       </form>
+      <p class="fah-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <h2 data-t="autoTitle"></h2>
+    <section id="auto" class="fah-card wide">
+      <p class="fah-hint" data-t="autoHint"></p>
+      <form id="form-auto" class="fah-form">
+        <div class="fah-settings">
+          <label><span data-t="autoQuestion"></span>
+            <select name="question"><option value="1">H1</option><option value="2">H2</option><option value="3">H3</option></select></label>
+          <label><span data-t="autoTurns"></span><input type="number" name="turns" min="1" max="30" value="6" required></label>
+        </div>
+        <p style="display:flex; gap:12px; flex-wrap:wrap; margin:0">
+          <button class="fah-btn" type="submit" data-t="autoStart"></button>
+          <button class="fah-btn secondary" type="button" id="auto-stop" data-t="autoStop" disabled></button>
+        </p>
+      </form>
+      <p class="fah-hint" id="auto-status" role="status" aria-live="polite"></p>
+      <p class="fah-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <h2 data-t="visionsTitle"></h2>
+    <section id="visions" class="fah-card wide">
+      <p class="fah-hint" data-t="visionsHint"></p>
+      <div class="fah-table-wrap" style="max-height: 480px; overflow-y: auto">
+        <table class="fah-table">
+          <thead><tr><th data-t="colDate"></th><th data-t="colYear"></th><th data-t="colVision"></th><th data-t="colPictures"></th><th></th></tr></thead>
+          <tbody id="vision-rows"></tbody>
+        </table>
+      </div>
       <p class="fah-msg" role="status" aria-live="polite"></p>
     </section>
 

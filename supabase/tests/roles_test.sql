@@ -102,9 +102,20 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  update public.app_settings set ai_enabled = true;
+  -- Admins adjust the daily limits, but can't switch the AI or change the budget
+  update public.app_settings set talk_turns_daily_limit = talk_turns_daily_limit;
   get diagnostics n = row_count;
-  if n <> 0 then raise exception 'TEST FAILED: an admin changed global settings'; end if;
+  if n <> 1 then raise exception 'TEST FAILED: an admin must be able to change the daily limits'; end if;
+  begin
+    update public.app_settings set ai_enabled = not ai_enabled;
+    raise exception 'TEST FAILED: an admin switched the AI';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.app_settings set monthly_budget_usd = monthly_budget_usd + 1;
+    raise exception 'TEST FAILED: an admin changed the budget';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 -- As a SUPERADMIN -------------------------------------------------------------------------
