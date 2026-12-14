@@ -13,7 +13,7 @@ facultyaihub.com is a static website with a small backend on Supabase. The goal 
          ├──► Supabase Postgres ........ profiles, roles, usage, image records (Row Level Security)
          ├──► Supabase Storage ......... generated "future" images
          └──► Supabase Edge Functions .. the only place that holds secret keys
-                 ├── tango ............. Tango experts ──► Anthropic API (Claude)
+                 ├── tango ............. synthetic experts (Tango, Time Machine, Talk) ──► Anthropic API (Claude)
                  └── future-image ...... image creator ──► image generation API
 ```
 

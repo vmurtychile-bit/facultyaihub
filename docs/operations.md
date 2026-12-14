@@ -51,7 +51,9 @@ npx supabase functions deploy tango --remote=rvihvppcohqilaabrjhh --use-api --no
 - Secret `ANTHROPIC_API_KEY` lives in Supabase (Project > Edge Functions > Secrets). To replace it, write
   `ANTHROPIC_API_KEY=...` to a temporary file, run
   `npx supabase secrets set --env-file <file> --remote=rvihvppcohqilaabrjhh`, then delete the file.
-- The AI only answers when "AI enabled" is on in `/admin`. The daily limit counts the user's messages since
+- The function also serves the Faculty Meeting (`kind: meeting`), Time Machine vision comments (`vision`) and
+  Talk debates (`debate`).
+- The AI only answers when "AI enabled" is on in `/admin`. The daily limit counts the user's AI replies since
   midnight (Chile time); the monthly budget sums the cost of every reply this month. When either is reached,
   Tango uses scripted replies.
 - Test (costs under one US cent): `SUPABASE_SECRET_KEY=sb_secret_... node tests/tango-flow.test.mjs`.

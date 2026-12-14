@@ -49,6 +49,8 @@ Work is built on the `develop` branch and published to `main` in releases.
 - [ ] Gallery of approved images on the home page
 
 ## 5. Content and design (page by page, following Vik's mockup)
+- [x] Vik's adjustments of 13 Dec 2026: menu, Time Machine, Tango, Talk, Tool Kit (see `CHANGELOG.md`)
+- [ ] Time Machine: Vik's 2-minute introduction video (placeholder in place)
 - [ ] Time Machine: fill in `[PERSONA NAME]` and backstory placeholders
 - [ ] Replace classroom photos with fictional people
 - [ ] Design pass: Time Machine, Tango, Teaching Studio, Tool Kit, Talk, account and admin pages

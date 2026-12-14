@@ -54,7 +54,8 @@ try {
   r = await tango(user.token, { personas: ['dean'], mode: 'spar', text: 'Hi', lang: 'en' });
   check(r.json?.status === 'fallback' && r.json?.reason === 'ai_disabled', 'AI off gives scripted fallback');
 
-  await admin('/rest/v1/app_settings?id=eq.true', { method: 'PATCH', body: { ai_enabled: true, tango_daily_limit: 2 } });
+  // The daily limit counts AI replies: 3 (three experts) + 1 (follow-up) = 4, then the next one is refused.
+  await admin('/rest/v1/app_settings?id=eq.true', { method: 'PATCH', body: { ai_enabled: true, tango_daily_limit: 4 } });
   const t0 = Date.now();
   r = await tango(user.token, {
     personas: ['dean', 'researcher', 'practitioner'], mode: 'spar', lang: 'en',
@@ -92,6 +93,48 @@ try {
   r = await call('/rest/v1/tango_messages', { method: 'POST', token: user.token,
     body: { conversation_id: conv, user_id: user.id, sender: 'dean', mode: 'spar', content: 'fake' } });
   check(r.status >= 400, 'users cannot write messages directly');
+
+  // New kinds, with the second user (own daily count)
+  await admin('/rest/v1/app_settings?id=eq.true', { method: 'PATCH', body: { tango_daily_limit: 20 } });
+  r = await tango(other.token, { kind: 'meeting', personas: ['dean'], mode: 'spar', lang: 'en',
+    text: 'Every course should have an AI teaching assistant by 2030.' });
+  check(r.json?.status === 'ok' && r.json.replies?.map((x) => x.persona).join(',') === 'dean,researcher,practitioner',
+    'Faculty Meeting: the three experts answer in order');
+  const later = r.json?.replies?.slice(1) ?? [];
+  check(later.some((x) => /Marisol|Tomás|Tomas|Valentina|dean|colleague/i.test(x.text)), 'Faculty Meeting: later experts react to the others');
+  for (const rep of r.json?.replies ?? []) console.log(`      meeting ${rep.persona}: ${rep.text.slice(0, 110).replace(/\n/g, ' ')}…`);
+
+  r = await tango(other.token, { kind: 'vision', personas: ['researcher'], lang: 'es', year: '2030',
+    text: 'En 2030 cada curso comparte un núcleo común creado con IA y el profesor solo cura el material.' });
+  check(r.json?.status === 'ok' && r.json.replies?.length === 1, 'vision comment from one expert');
+  console.log(`      vision researcher: ${(r.json?.replies?.[0]?.text ?? '').slice(0, 110).replace(/\n/g, ' ')}…`);
+  r = await tango(other.token, { kind: 'vision', personas: ['dean', 'researcher'], lang: 'en', year: '2030', text: 'x' });
+  check(r.status === 400, 'vision comment accepts one expert only');
+
+  const topic = 'What should a grade certify: the output, the process, or the judgment behind it?';
+  r = await tango(other.token, { kind: 'debate', personas: ['dean'], lang: 'en', text: topic });
+  const debate = r.json?.conversation_id;
+  check(r.json?.status === 'ok' && debate, 'debate: first turn');
+  r = await tango(other.token, { kind: 'debate', personas: ['researcher'], lang: 'en', text: topic, conversation_id: debate });
+  check(r.json?.status === 'ok' && r.json.conversation_id === debate, 'debate: second turn continues the same debate');
+  console.log(`      debate researcher: ${(r.json?.replies?.[0]?.text ?? '').slice(0, 110).replace(/\n/g, ' ')}…`);
+  r = await call(`/rest/v1/tango_messages?select=sender&conversation_id=eq.${debate}&order=id`, { token: other.token });
+  check(r.json?.map((m) => m.sender).join(',') === 'user,dean,researcher', 'debate history: question saved once, then each turn');
+  r = await call(`/rest/v1/tango_conversations?select=kind&user_id=eq.${other.id}&order=created_at`, { token: other.token });
+  check(r.json?.map((c) => c.kind).join(',') === 'meeting,vision,debate', 'conversations are tagged with their kind');
+
+  // Shared visions
+  r = await call('/rest/v1/tm_visions', { method: 'POST', token: other.token, prefer: 'return=minimal',
+    body: { year: '2030', content: `Test vision ${stamp}`, role: 'Tester', city: 'Santiago' } });
+  check(r.status === 201, 'signed-in user can save a vision');
+  r = await call('/rest/v1/tm_visions', { method: 'POST', token: other.token,
+    body: { year: '2030', content: 'Hidden on purpose', hidden: true } });
+  check(r.status >= 400, 'users cannot pick the hidden flag');
+  r = await call('/rest/v1/rpc/recent_visions', { method: 'POST', body: { p_limit: 5 } });
+  check(r.status === 200 && r.json.some((v) => v.content === `Test vision ${stamp}`) && !('user_id' in (r.json[0] ?? {})),
+    'visitors see the latest visions without user ids');
+  r = await call('/rest/v1/tm_visions?select=id');
+  check(r.status === 401 || (Array.isArray(r.json) && r.json.length === 0), 'visitors cannot read the visions table directly');
 
   r = await call('/rest/v1/rpc/tango_quota', { method: 'POST', token: user.token, body: { p_user: user.id } });
   check(r.status >= 400, 'quota function is not callable from the browser');
