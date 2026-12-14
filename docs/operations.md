@@ -39,6 +39,12 @@ npx supabase db advisors --remote
 Expected advisor warning: `admin_list_users()` is callable by signed-in users. That's intended: it checks
 the caller's role itself and returns emails only to admins.
 
+## Intro video (Time Machine)
+
+The video lives in `webpages/media/`: `intro.mp4` and its poster `intro-poster.jpg` (a frame of the video).
+To replace it, overwrite both files keeping the same names (the poster is optional but should match the new video),
+run `python3 build_site.py`, commit `webpages/media/` and `site/media/`, and open a Pull Request. No code changes needed.
+
 ## Tango AI (Edge Function)
 
 - Code: `supabase/functions/tango/index.ts`. Expert models and instructions: `personas/personas.json`.

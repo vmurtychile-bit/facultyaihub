@@ -93,6 +93,13 @@ def main():
     for f in os.listdir(os.path.join(SRC, 'images')):
         if not f.startswith('unused-'):
             shutil.copy2(os.path.join(SRC, 'images', f), os.path.join(img_out, f))
+    # Video and its poster (webpages/media/intro.mp4, intro-poster.jpg). Replace the files, keep the names.
+    media_src = os.path.join(SRC, 'media')
+    if os.path.isdir(media_src):
+        media_out = os.path.join(OUT, 'media')
+        os.makedirs(media_out, exist_ok=True)
+        for f in os.listdir(media_src):
+            shutil.copy2(os.path.join(media_src, f), os.path.join(media_out, f))
     for src, (out, title) in PAGES.items():
         build_page(src, out, title)
     # App code: account and admin pages, shared JS and CSS

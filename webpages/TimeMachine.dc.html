@@ -49,12 +49,12 @@ body{margin:0}
 <a href="#picture" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border-radius: 4px; text-decoration: none; font-weight: 600">{{t.introCta}}</a>
 </div>
 <div style="flex: 1 1 440px; min-width: 0">
-<!-- Intro video placeholder: replace this box with Vik's video (about 2 minutes) when it arrives. -->
-<div role="img" aria-label="{{t.videoSoon}}" style="width: 100%; aspect-ratio: 16 / 9; background: var(--hdr); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; box-sizing: border-box; text-align: center; color: var(--hdrFg)">
-<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#C9A46A" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.5"></circle><path d="M10 8.2v7.6l6-3.8z"></path></svg>
-<div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 22px">{{t.videoSoon}}</div>
-<div style="font-size: 14px; opacity: 0.85">{{t.videoMeta}}</div>
-</div>
+<!-- Intro video (provisional): replace webpages/media/intro.mp4 and intro-poster.jpg, keep the names, run build_site.py. -->
+<h2 style="margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 24px; color: var(--heading)">{{t.videoH}}</h2>
+<video data-keep="intro-video" controls playsinline preload="metadata" poster="media/intro-poster.jpg" aria-label="{{t.videoH}}" style="width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; border-radius: 6px; object-fit: contain">
+<source src="media/intro.mp4" type="video/mp4">
+<a href="media/intro.mp4">{{t.videoFallback}}</a>
+</video>
 <p style="margin: 10px 0 0; font-size: 14px; color: var(--muted)">{{t.videoNote}}</p>
 </div>
 </div>
@@ -231,7 +231,7 @@ class Component extends DCLogic {
         videoNote: 'Start here: a two-minute welcome and why this future is worth debating.',
         sliderLabel: 'Move through time', weekIn: 'Her week in', futureEyebrow: 'The preferred future',
         introLabel: 'Introduction', introLede: 'Preferred Futures asks how professors of entrepreneurship and innovation will teach with AI. Travel to 2030, picture it, and test your vision with three synthetic experts.', introCta: 'Picture the future',
-        videoSoon: 'Introduction video coming soon', videoMeta: 'About 2 minutes · Vik Murty', chooseYear: 'Choose a year', pictureLabel: 'The future, pictured',
+        videoH: 'Welcome to facultyaihub', videoFallback: 'Your browser can\u2019t play this video. Download it.', chooseYear: 'Choose a year', pictureLabel: 'The future, pictured',
         latestH: 'Latest visions', latestEmpty: 'No visions yet. Write the first one above.', localTag: 'Only on this device · sign in to share it',
         askH: 'What do the synthetic experts think?', askHint: 'Ask one expert at a time to comment on the vision you wrote. The experts are synthetic personas, not real people.',
         needVision: 'Write your vision first.', signInAsk: 'Sign in to get the experts\u2019 comments.', signIn: 'Sign in', thinking: 'is thinking\u2026', synthShort: 'synthetic',
@@ -250,7 +250,7 @@ class Component extends DCLogic {
         videoNote: 'Comienza aquí: una bienvenida de dos minutos y por qué vale la pena debatir este futuro.',
         sliderLabel: 'Viaja en el tiempo', weekIn: 'Su semana en', futureEyebrow: 'El futuro preferido',
         introLabel: 'Introducción', introLede: 'Futuros Preferidos se pregunta cómo enseñarán con IA los profesores de emprendimiento e innovación. Viaja a 2030, imagínalo y pon a prueba tu visión con tres expertos sintéticos.', introCta: 'Imagina el futuro',
-        videoSoon: 'Video de introducción próximamente', videoMeta: 'Unos 2 minutos · Vik Murty', chooseYear: 'Elige un año', pictureLabel: 'El futuro, en imágenes',
+        videoH: 'Bienvenido a facultyaihub', videoFallback: 'Tu navegador no puede reproducir este video. Descárgalo.', chooseYear: 'Elige un año', pictureLabel: 'El futuro, en imágenes',
         latestH: 'Últimas visiones', latestEmpty: 'Aún no hay visiones. Escribe la primera arriba.', localTag: 'Solo en este dispositivo · inicia sesión para compartirla',
         askH: '¿Qué opinan los expertos sintéticos?', askHint: 'Pide a un experto a la vez que comente la visión que escribiste. Los expertos son personas sintéticas, no reales.',
         needVision: 'Primero escribe tu visión.', signInAsk: 'Inicia sesión para recibir los comentarios de los expertos.', signIn: 'Iniciar sesión', thinking: 'está pensando\u2026', synthShort: 'sintética',
@@ -359,9 +359,15 @@ class Component extends DCLogic {
     // Years shown on the timeline (indexes into `years`). 2035, 2040 and 2050 keep their texts here and their
     // pictures in images/: add 2, 3 or 4 back to this list to show them again.
     var ACTIVE_YEARS = [0, 1];
+    // The timeline starts in 2027 (confirmed by Vik). Until 2027 has its own texts and pictures, it shows the
+    // starting-point scenario and photos of years[0] (files *-2026.jpg).
+    var YEAR_LABELS = { 0: { year: '2027', en: 'Starting point', es: 'Punto de partida' } };
+    var yearOf = function (i) { return YEAR_LABELS[i] ? YEAR_LABELS[i].year : years[i].year; };
+    var tagOf = function (i) { return YEAR_LABELS[i] ? YEAR_LABELS[i][lang] : years[i][lang].tag; };
     var idx = ACTIVE_YEARS.indexOf(this.state.yearIdx) >= 0 ? this.state.yearIdx : ACTIVE_YEARS[0];
-    var cur = years[idx];
-    var y = Object.assign({ year: cur.year }, cur[lang]);
+    var photoYear = years[idx].year;
+    var cur = Object.assign({}, years[idx], { year: yearOf(idx) });
+    var y = Object.assign({ year: cur.year }, cur[lang], { tag: tagOf(idx) });
     var T = copy[lang];
     var factorDefs = [
       { id: 'ai', author: [0, 1, 2, 3, 4],
@@ -455,7 +461,7 @@ class Component extends DCLogic {
     var VIEWS = [['aerial', 'center'], ['building', 'center 40%'], ['classroom', 'center 45%']];
     var pics = VIEWS.map(function (v) {
       var k = v[0];
-      return { src: 'images/' + k + '-' + cur.year + '.jpg', pos: v[1],
+      return { src: 'images/' + k + '-' + photoYear + '.jpg', pos: v[1],
         alt: (lang === 'es' ? 'Foto del campus UDD San Carlos de Apoquindo: ' : 'Photo of the UDD San Carlos de Apoquindo campus: ') +
           viewNames[k] + (idx === 0 ? '' : ' · ' + T.photoFuture + ' ' + cur.year),
         note: (idx === 0 ? T.photoToday : T.photoFuture + ' ' + cur.year) + ' · ' + viewNames[k],
@@ -476,7 +482,7 @@ class Component extends DCLogic {
     var ticks = ACTIVE_YEARS.map(function (i) {
       var on = i === idx;
       return {
-        label: years[i].year + ' · ' + years[i][lang].tag, on: on,
+        label: yearOf(i) + ' · ' + tagOf(i), on: on,
         pick: function () { self.setState({ yearIdx: i }); },
         style: 'min-height: 44px; min-width: 64px; padding: 0 10px; border-radius: 4px; border: none; font: inherit; font-size: 15px; cursor: pointer; ' +
           (on ? 'background: var(--green); color: var(--onGreen); font-weight: 700' : 'background: transparent; color: var(--ink); font-weight: 600')

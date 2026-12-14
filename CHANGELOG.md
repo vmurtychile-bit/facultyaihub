@@ -7,7 +7,7 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 Changes requested by Vik on 13 Dec 2026.
 
 ### Added
-- Time Machine: introduction section with a placeholder for Vik's 2-minute video ("Introduction video coming soon").
+- Time Machine: introduction section with Vik's welcome video (provisional, 2:16): `webpages/media/intro.mp4` with poster `intro-poster.jpg`, no autoplay. The page keeps the video playing while it redraws (`data-keep` in `dc-lite.js`).
 - Time Machine: buttons to ask each synthetic expert (dean, researcher, practitioner) to comment on the vision you wrote.
 - Time Machine: "Latest visions" with the last 5 visions written by visitors. Visions of signed-in users are saved (`tm_visions`) and shown to everyone through `recent_visions()`, without user ids or emails.
 - Tango: "Faculty Meeting" button: the three experts discuss the visitor's point among themselves, one after another, each reading the others.
@@ -17,7 +17,7 @@ Changes requested by Vik on 13 Dec 2026.
 
 ### Changed
 - Menu on every page: Time Machine · Tango · Talk · Tool Kit. Teaching Studio left the main menu and is linked from Tool Kit > Resources.
-- Time Machine: only 2026 (today) and 2030 on the timeline; 2035, 2040 and 2050 keep their texts and pictures and can be switched back on (`ACTIVE_YEARS`).
+- Time Machine: only 2027 and 2030 on the timeline. Until 2027 has its own texts and pictures it shows the starting-point scenario and photos (the 2026 files). 2035, 2040 and 2050 keep their texts and pictures and can be switched back on (`ACTIVE_YEARS`). Visions can be saved for 2027.
 - Time Machine: the three pictures (aerial, building, classroom) are shown together; "Re-render with another vision" updates all three.
 - Time Machine: the forecast sliders sit beside the vision text box (two columns on desktop, stacked on mobile).
 - Tango: headline is now "It takes two to tango."; cards show the experts' photos; only one expert is active at a time.
