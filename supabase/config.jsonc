@@ -452,7 +452,8 @@
   // Edge Functions. "tango" checks the user's token itself (supabase.auth.getUser), so the
   // gateway check is off: it works with the new publishable keys and asymmetric JWTs.
   "functions": {
-    "tango": { "verify_jwt": false }
+    "tango": { "verify_jwt": false },
+    "future-image": { "verify_jwt": false }
   },
 
   "edge_runtime": {
