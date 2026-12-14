@@ -14,7 +14,8 @@ webpages/        Page sources (Claude Design canvas format, .dc.html) and images
   ToolKit.dc.html         Resources, AI-in-higher-ed news agent, recommended tools
   Talk.dc.html            Forum on AI in education
   canvas.json             Canvas layout of the five pages
-  images/                 UDD campus photos (2026) and edited future versions (2030–2050)
+  images/                 UDD campus photos (2026) and edited future versions (2030–2050), persona photos
+  media/                  Intro video (intro.mp4) and its poster (intro-poster.jpg)
 personas/        Persona definitions (bios, stances, draft system prompts) and headshots
 site/            The deployable static website (built from webpages/), served by Vercel
   dc-lite.js              Tiny runtime that renders the page templates in the browser

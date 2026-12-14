@@ -1,24 +1,39 @@
-// Tango experts on Claude.
+// The synthetic experts on Claude: Tango chat, Faculty Meeting, Time Machine vision comments and Talk debates.
 //
 // POST /functions/v1/tango   (Authorization: Bearer <user access token>)
-// body: { personas: ["dean", ...], mode: "spar" | "converse", text: string, lang: "en" | "es",
-//         conversation_id?: uuid }
+// body: {
+//   kind?: "chat" | "meeting" | "vision" | "debate"   (default "chat")
+//   personas: ["dean" | "researcher" | "practitioner", ...]
+//   mode?: "spar" | "converse"          (chat and meeting)
+//   text: string                        (chat/meeting: the visitor's message; vision: the vision; debate: the question)
+//   lang: "en" | "es"
+//   year?: "2026" | "2030" | ...         (vision)
+//   conversation_id?: uuid              (continue a conversation or a debate)
+// }
 //
-// Checks, in order: signed-in user, valid input, AI switched on, daily limit, monthly budget.
-// Then asks each selected expert (each on its own Claude model) in parallel, saves the visitor's
-// message and the replies with tokens and cost, and returns the replies.
-// When the AI can't be used it answers { status: "fallback", reason } and the page uses scripted replies.
+// Kinds:
+//   chat     one or more experts answer the visitor, in parallel.
+//   meeting  the three experts answer one after another, each reading what the others just said.
+//   vision   one expert comments on a vision written on the Time Machine page.
+//   debate   one expert takes the next turn of a debate among the experts (the page asks for turn after turn).
+//
+// Checks, in order: signed-in user, valid input, AI switched on, daily limit (AI replies), monthly budget.
+// Every message is saved with model, tokens and cost. When the AI can't be used the answer is
+// { status: "fallback", reason } and the page falls back (scripted replies or a notice).
 
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { PERSONAS_CONFIG } from '../_shared/personas.ts';
 
 type PersonaId = 'dean' | 'researcher' | 'practitioner';
-type Mode = 'spar' | 'converse';
+type Kind = 'chat' | 'meeting' | 'vision' | 'debate';
 
 const PERSONA_IDS: PersonaId[] = ['dean', 'researcher', 'practitioner'];
-const MAX_TEXT = 1000;
+const KINDS: Kind[] = ['chat', 'meeting', 'vision', 'debate'];
+const MAX_TEXT = 1500;
 const HISTORY_MESSAGES = 12;
-const MAX_OUTPUT_TOKENS = 400;
+// Room for the model's own thinking plus a 2-4 sentence reply. With 400, Haiku 5.5 sometimes spent the whole
+// budget thinking on long Faculty Meeting turns and returned no text (stop_reason max_tokens).
+const MAX_OUTPUT_TOKENS = 1200;
 // Anthropic errors that mean "no money left" (credit balance, spend limit, billing).
 const BILLING_ERROR = /credit balance|spend limit|spending limit|billing|insufficient|Anthropic 402/i;
 
@@ -44,10 +59,12 @@ function json(body: unknown, status: number, origin: string | null): Response {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Input {
+  kind: Kind;
   personas: PersonaId[];
-  mode: Mode;
+  mode: 'spar' | 'converse';
   text: string;
   lang: 'en' | 'es';
+  year: string | null;
   conversation_id: string | null;
 }
 
@@ -55,21 +72,36 @@ interface Input {
 function parseInput(raw: unknown): Input | null {
   if (!raw || typeof raw !== 'object') return null;
   const b = raw as Record<string, unknown>;
+  const kind = (b.kind ?? 'chat') as Kind;
+  if (!KINDS.includes(kind)) return null;
   if (!Array.isArray(b.personas)) return null;
-  const personas = [...new Set(b.personas)].filter((p): p is PersonaId => PERSONA_IDS.includes(p as PersonaId));
-  if (personas.length === 0 || personas.length !== b.personas.length) return null;
-  if (b.mode !== 'spar' && b.mode !== 'converse') return null;
+  const asked = [...new Set(b.personas)];
+  if (asked.length === 0 || asked.some((p) => !PERSONA_IDS.includes(p as PersonaId))) return null;
+  let personas = PERSONA_IDS.filter((p) => asked.includes(p));
+  if (kind === 'meeting') personas = [...PERSONA_IDS];
+  if ((kind === 'vision' || kind === 'debate') && personas.length !== 1) return null;
+
+  const mode = b.mode === 'converse' ? 'converse' : 'spar';
+  if ((kind === 'chat' || kind === 'meeting') && b.mode !== 'spar' && b.mode !== 'converse') return null;
   if (typeof b.text !== 'string') return null;
   const text = b.text.trim();
   if (text.length === 0 || text.length > MAX_TEXT) return null;
   const lang = b.lang === 'es' ? 'es' : 'en';
+  let year: string | null = null;
+  if (kind === 'vision') {
+    if (typeof b.year !== 'string' || !/^20\d\d$/.test(b.year)) return null;
+    year = b.year;
+  }
   let conversation_id: string | null = null;
   if (b.conversation_id != null) {
     if (typeof b.conversation_id !== 'string' || !UUID.test(b.conversation_id)) return null;
     conversation_id = b.conversation_id;
   }
-  return { personas: PERSONA_IDS.filter((p) => personas.includes(p)), mode: b.mode, text, lang, conversation_id };
+  return { kind, personas, mode, text, lang, year, conversation_id };
 }
+
+/** Value stored in the "mode" column: the stance for chats and meetings, the kind otherwise. */
+const storedMode = (input: Input) => (input.kind === 'vision' || input.kind === 'debate' ? input.kind : input.mode);
 
 const speakerName = (sender: string) =>
   sender === 'user' ? 'Visitor' : PERSONAS_CONFIG.personas[sender as PersonaId]?.name ?? sender;
@@ -83,30 +115,42 @@ interface Reply {
   cost_usd: number;
 }
 
-async function askExpert(
-  apiKey: string, id: PersonaId, input: Input, transcript: string,
-): Promise<Reply> {
+/** Builds the system instructions and the message for one expert. */
+function buildPrompt(id: PersonaId, input: Input, transcript: string): { system: string; content: string } {
   const p = PERSONAS_CONFIG.personas[id];
-  const others = input.personas.filter((o) => o !== id).map((o) => PERSONAS_CONFIG.personas[o].name);
-  const system = [p.prompt, PERSONAS_CONFIG.modes[input.mode], ...PERSONAS_CONFIG.rules].join('\n');
-  const content =
-    (transcript ? `Conversation so far:\n${transcript}\n\n` : '') +
-    (others.length ? `Other experts answering this turn: ${others.join(', ')}.\n` : '') +
-    `The visitor now writes (language: ${input.lang === 'es' ? 'Spanish' : 'English'}):\n"""${input.text}"""\n\n` +
-    `Reply only as ${p.name}.`;
+  const M = PERSONAS_CONFIG.modes;
+  const language = input.lang === 'es' ? 'Spanish' : 'English';
+  const others = PERSONA_IDS.filter((o) => o !== id).map((o) => PERSONAS_CONFIG.personas[o].name);
+  const history = transcript ? `Conversation so far:\n${transcript}\n\n` : '';
+  let modeText: string;
+  let content: string;
 
-  const body: Record<string, unknown> = {
-    model: p.model,
-    max_tokens: MAX_OUTPUT_TOKENS,
-    system,
-    messages: [{ role: 'user', content }],
-  };
-  if ('thinking' in p && p.thinking) body.thinking = p.thinking;
+  if (input.kind === 'vision') {
+    modeText = M.vision.replace('{year}', input.year ?? '');
+    content = `The visitor's vision for ${input.year} (reply in ${language}):\n"""${input.text}"""\n\nReply only as ${p.name}.`;
+  } else if (input.kind === 'debate') {
+    modeText = M.debate.replace('{topic}', input.text).replace('{others}', others.join(' and '));
+    content = (transcript
+      ? `${history}It is now your turn.`
+      : 'Nobody has spoken yet: open the discussion with your position.') +
+      ` Write in ${language}. Reply only as ${p.name}.`;
+  } else {
+    modeText = M[input.mode] + (input.kind === 'meeting' ? '\n' + M.meeting.replace('{others}', others.join(' and ')) : '');
+    const sameTurn = input.kind === 'meeting' ? '' :
+      (input.personas.length > 1 ? `Other experts answering this turn: ${others.filter((n) => input.personas.some((q) => PERSONAS_CONFIG.personas[q].name === n)).join(', ')}.\n` : '');
+    content = history + sameTurn +
+      `The visitor writes (language: ${language}):\n"""${input.text}"""\n\nReply only as ${p.name}.`;
+  }
+  return { system: [p.prompt, modeText, ...PERSONAS_CONFIG.rules].join('\n'), content };
+}
 
+async function askExpert(apiKey: string, id: PersonaId, input: Input, transcript: string): Promise<Reply> {
+  const p = PERSONAS_CONFIG.personas[id];
+  const { system, content } = buildPrompt(id, input, transcript);
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ model: p.model, max_tokens: MAX_OUTPUT_TOKENS, system, messages: [{ role: 'user', content }] }),
   });
   if (!res.ok) throw new Error(`${id}: Anthropic ${res.status} ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
@@ -151,7 +195,7 @@ Deno.serve(async (req) => {
 
   const { data: quota, error: quotaError } = await db.rpc('tango_quota', { p_user: userId }).single();
   if (quotaError || !quota) return json({ status: 'error', reason: 'quota' }, 500, origin);
-  if (quota.sent_today >= settings.tango_daily_limit) {
+  if (quota.sent_today + input.personas.length > settings.tango_daily_limit) {
     return json({ status: 'fallback', reason: 'daily_limit', limit: settings.tango_daily_limit }, 200, origin);
   }
   if (Number(quota.spent_this_month) >= Number(settings.monthly_budget_usd)) {
@@ -162,44 +206,66 @@ Deno.serve(async (req) => {
   let conversationId = input.conversation_id;
   let transcript = '';
   if (conversationId) {
-    const { data: conv } = await db.from('tango_conversations').select('id, user_id').eq('id', conversationId).maybeSingle();
-    if (!conv || conv.user_id !== userId) conversationId = null;
+    const { data: conv } = await db.from('tango_conversations').select('id, user_id, kind').eq('id', conversationId).maybeSingle();
+    if (!conv || conv.user_id !== userId || conv.kind !== input.kind) conversationId = null;
   }
   if (conversationId) {
     const { data: recent } = await db.from('tango_messages')
       .select('sender, content').eq('conversation_id', conversationId)
       .order('id', { ascending: false }).limit(HISTORY_MESSAGES);
-    transcript = (recent ?? []).reverse().map((m) => `[${speakerName(m.sender)}]: ${m.content}`).join('\n');
+    transcript = (recent ?? []).reverse()
+      .filter((m) => input!.kind !== 'debate' || m.sender !== 'user') // in a debate the question is in the instructions
+      .map((m) => `[${speakerName(m.sender)}]: ${m.content}`).join('\n');
   }
 
-  // 5. Ask the experts in parallel
-  const results = await Promise.allSettled(input.personas.map((id) => askExpert(anthropicKey, id, input!, transcript)));
-  const replies = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
-  const failed = input.personas.filter((_, i) => results[i].status === 'rejected');
-  results.forEach((r) => { if (r.status === 'rejected') console.error(String(r.reason)); });
+  // 5. Ask the experts: in parallel for a chat, one after another for a meeting
+  const replies: Reply[] = [];
+  const errors: unknown[] = [];
+  const failed: PersonaId[] = [];
+  if (input.kind === 'meeting') {
+    let turn = transcript ? transcript + '\n' : '';
+    turn += `[Visitor]: ${input.text}`;
+    for (const id of input.personas) {
+      try {
+        const r = await askExpert(anthropicKey, id, input, turn);
+        replies.push(r);
+        turn += `\n[${speakerName(id)}]: ${r.text}`;
+      } catch (e) { errors.push(e); failed.push(id); }
+    }
+  } else {
+    const results = await Promise.allSettled(input.personas.map((id) => askExpert(anthropicKey, id, input!, transcript)));
+    results.forEach((r, i) => {
+      if (r.status === 'fulfilled') replies.push(r.value);
+      else { errors.push(r.reason); failed.push(input!.personas[i]); }
+    });
+  }
+  errors.forEach((e) => console.error(String(e)));
   if (replies.length === 0) {
-    // Out of Anthropic credits or over the workspace spend limit: same message as our own budget cap.
-    const outOfCredit = results.some((r) => r.status === 'rejected' && BILLING_ERROR.test(String(r.reason)));
+    const outOfCredit = errors.some((e) => BILLING_ERROR.test(String(e)));
     return json({ status: 'fallback', reason: outOfCredit ? 'budget' : 'ai_error' }, 200, origin);
   }
 
   // 6. Save
-  if (!conversationId) {
+  const mode = storedMode(input);
+  const isNew = !conversationId;
+  if (isNew) {
+    const title = input.kind === 'vision' ? `${input.year}: ${input.text}` : input.text;
     const { data: conv, error } = await db.from('tango_conversations')
-      .insert({ user_id: userId, title: input.text.slice(0, 120), mode: input.mode, lang: input.lang })
+      .insert({ user_id: userId, title: title.slice(0, 120), mode, lang: input.lang, kind: input.kind })
       .select('id').single();
     if (error || !conv) return json({ status: 'error', reason: 'save' }, 500, origin);
     conversationId = conv.id;
   } else {
-    await db.from('tango_conversations').update({ updated_at: new Date().toISOString(), mode: input.mode })
-      .eq('id', conversationId);
+    await db.from('tango_conversations').update({ updated_at: new Date().toISOString(), mode }).eq('id', conversationId);
   }
+  // Every row lists every column: in a bulk insert, a missing column becomes NULL, not its default.
+  const visitorRow = { conversation_id: conversationId, user_id: userId, sender: 'user', mode, content: input.text,
+    model: null, input_tokens: null, output_tokens: null, cost_usd: 0 };
   const rows = [
-    // Every row lists every column: in a bulk insert, a missing column becomes NULL, not its default.
-    { conversation_id: conversationId, user_id: userId, sender: 'user', mode: input.mode, content: input.text,
-      model: null, input_tokens: null, output_tokens: null, cost_usd: 0 },
+    // In a debate the question is saved once, when the debate starts.
+    ...(input.kind === 'debate' && !isNew ? [] : [visitorRow]),
     ...replies.map((r) => ({
-      conversation_id: conversationId, user_id: userId, sender: r.persona, mode: input!.mode, content: r.text,
+      conversation_id: conversationId, user_id: userId, sender: r.persona, mode, content: r.text,
       model: r.model, input_tokens: r.input_tokens, output_tokens: r.output_tokens, cost_usd: r.cost_usd,
     })),
   ];
@@ -215,6 +281,6 @@ Deno.serve(async (req) => {
     conversation_id: conversationId,
     replies: replies.map((r) => ({ persona: r.persona, text: r.text, model: r.model })),
     failed,
-    remaining: Math.max(0, settings.tango_daily_limit - quota.sent_today - 1),
+    remaining: Math.max(0, settings.tango_daily_limit - quota.sent_today - replies.length),
   }, 200, origin);
 });

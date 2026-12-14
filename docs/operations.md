@@ -39,6 +39,12 @@ npx supabase db advisors --remote
 Expected advisor warning: `admin_list_users()` is callable by signed-in users. That's intended: it checks
 the caller's role itself and returns emails only to admins.
 
+## Intro video (Time Machine)
+
+The video lives in `webpages/media/`: `intro.mp4` and its poster `intro-poster.jpg` (a frame of the video).
+To replace it, overwrite both files keeping the same names (the poster is optional but should match the new video),
+run `python3 build_site.py`, commit `webpages/media/` and `site/media/`, and open a Pull Request. No code changes needed.
+
 ## Tango AI (Edge Function)
 
 - Code: `supabase/functions/tango/index.ts`. Expert models and instructions: `personas/personas.json`.
@@ -51,7 +57,9 @@ npx supabase functions deploy tango --remote=rvihvppcohqilaabrjhh --use-api --no
 - Secret `ANTHROPIC_API_KEY` lives in Supabase (Project > Edge Functions > Secrets). To replace it, write
   `ANTHROPIC_API_KEY=...` to a temporary file, run
   `npx supabase secrets set --env-file <file> --remote=rvihvppcohqilaabrjhh`, then delete the file.
-- The AI only answers when "AI enabled" is on in `/admin`. The daily limit counts the user's messages since
+- The function also serves the Faculty Meeting (`kind: meeting`), Time Machine vision comments (`vision`) and
+  Talk debates (`debate`).
+- The AI only answers when "AI enabled" is on in `/admin`. The daily limit counts the user's AI replies since
   midnight (Chile time); the monthly budget sums the cost of every reply this month. When either is reached,
   Tango uses scripted replies.
 - Test (costs under one US cent): `SUPABASE_SECRET_KEY=sb_secret_... node tests/tango-flow.test.mjs`.

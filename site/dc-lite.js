@@ -142,6 +142,14 @@
         var vals = inst.renderVals();
         var frag = document.createDocumentFragment();
         renderNodes(tpl.childNodes, vals, frag);
+        // Elements marked data-keep="name" survive re-renders (e.g. a playing <video>): the old node replaces
+        // the new copy. Everything happens synchronously, so a playing video doesn't pause.
+        var kept = {};
+        Array.prototype.forEach.call(mountEl.querySelectorAll('[data-keep]'), function (n) { kept[n.getAttribute('data-keep')] = n; });
+        Array.prototype.forEach.call(frag.querySelectorAll('[data-keep]'), function (n) {
+          var old = kept[n.getAttribute('data-keep')];
+          if (old) n.parentNode.replaceChild(old, n);
+        });
         mountEl.replaceChildren(frag);
         if (path) {
           var n = nodeAt(mountEl, path);
