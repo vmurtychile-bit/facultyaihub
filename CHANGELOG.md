@@ -4,7 +4,9 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
-Changes requested by Vik on 13 Dec 2026.
+## [0.4.0] - 2026-12-14
+
+Changes requested by Vik on 13 Dec 2026, and his provisional intro video.
 
 ### Added
 - Time Machine: introduction section with Vik's welcome video (provisional, 2:16): `webpages/media/intro.mp4` with poster `intro-poster.jpg`, no autoplay. The page keeps the video playing while it redraws (`data-keep` in `dc-lite.js`).

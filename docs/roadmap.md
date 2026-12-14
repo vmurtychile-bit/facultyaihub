@@ -4,7 +4,8 @@ Work is built on the `develop` branch and published to `main` in releases.
 
 - `v0.2.0`: foundation, accounts and roles (sections 0-2)
 - `v0.3.0`: Tango experts with AI and conversation history (section 3)
-- `v0.4.0`: Time Machine image creator (section 4)
+- `v0.4.0`: Vik's adjustments of 13 Dec: menu, Time Machine with intro video, Faculty Meeting, Talk debates, What to Read Now
+- `v0.5.0`: Time Machine image creator (section 4)
 - Later releases: content and design, page by page (section 5)
 
 ## 0. Foundation
@@ -63,3 +64,4 @@ Work is built on the `develop` branch and published to `main` in releases.
 - [ ] Test the whole flow on the `develop` preview
 - [x] Release `v0.2.0` (accounts and roles)
 - [x] Release `v0.3.0` (Tango with AI, history)
+- [x] Release `v0.4.0` (Vik's adjustments of 13 Dec, intro video)
