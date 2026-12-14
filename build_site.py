@@ -12,7 +12,7 @@ OUT = os.path.join(HERE, 'site')
 # Added to every designed page: account button and its styles.
 APP_HEAD = '<link rel="stylesheet" href="css/app.css">\n<script type="module" src="js/account-widget.js"></script>'
 # Extra scripts for specific pages (connect the design to the backend).
-PAGE_SCRIPTS = {'tango.html': ['js/tango-bridge.js']}
+PAGE_SCRIPTS = {'tango.html': ['js/tango-bridge.js'], 'index.html': ['js/tango-bridge.js'], 'talk.html': ['js/tango-bridge.js']}
 
 PERSONAS_JSON = os.path.join(HERE, 'personas', 'personas.json')
 PERSONAS_TS = os.path.join(HERE, 'supabase', 'functions', '_shared', 'personas.ts')
