@@ -27,9 +27,10 @@ body{margin:0}
 <header style="background: var(--hdr); color: var(--hdrFg); padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
 <a href="TimeMachine.dc.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
 <nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
+<a href="Intro.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site0}}</a>
 <a href="TimeMachine.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site1}}</a>
-<a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
 <a href="Talk.dc.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site5}}</a>
+<a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
 <a href="ToolKit.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
 <div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
 <button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
@@ -111,7 +112,7 @@ class Component extends DCLogic {
     };
 
     var copy = {
-      en: { site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Tool Kit', site5: 'Talk',
+      en: { site0: 'Intro', site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Toolkit', site5: 'Talk',
         eyebrow: 'Talk', h1: 'Talk about AI in education',
         lede: 'Three questions for faculty. Read them, then let the three synthetic experts debate each one among themselves. The debate keeps going, turn after turn, until you pause or stop it.',
         byAuthor: 'Posed by Vik Murty', start: 'Generate synthetic chat', restart: 'Start a new synthetic chat',
@@ -126,7 +127,7 @@ class Component extends DCLogic {
         budgetNote: 'This month\u2019s AI budget is used up, so the debate stopped.', aiOffNote: 'AI replies are switched off right now.',
         aiErrorNote: 'The AI could not answer just now. Press Resume to try again.',
         footer: 'Synthetic chats are saved in your conversation history.' },
-      es: { site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro',
+      es: { site0: 'Introducción', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro',
         eyebrow: 'Foro', h1: 'Conversemos sobre IA en educación',
         lede: 'Tres preguntas para docentes. Léelas y deja que los tres expertos sintéticos debatan cada una entre ellos. El debate sigue, turno tras turno, hasta que lo pauses o lo detengas.',
         byAuthor: 'Planteada por Vik Murty', start: 'Generar chat sintético', restart: 'Empezar un nuevo chat sintético',

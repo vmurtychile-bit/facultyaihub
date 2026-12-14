@@ -9,10 +9,11 @@ SRC = os.path.join(HERE, 'webpages')
 APP = os.path.join(HERE, 'src')    # hand-written app code (accounts, admin, AI), copied as-is
 OUT = os.path.join(HERE, 'site')
 
-# Added to every designed page: account button and its styles.
+# Added to every designed page: saved theme and language (before paint), account button and its styles.
+PREFS_HEAD = '<script src="js/prefs.js"></script>'
 APP_HEAD = '<link rel="stylesheet" href="css/app.css">\n<script type="module" src="js/account-widget.js"></script>'
 # Extra scripts for specific pages (connect the design to the backend).
-PAGE_SCRIPTS = {'tango.html': ['js/tango-bridge.js'], 'index.html': ['js/tango-bridge.js'], 'talk.html': ['js/tango-bridge.js']}
+PAGE_SCRIPTS = {'tango.html': ['js/tango-bridge.js'], 'time-machine.html': ['js/tango-bridge.js'], 'talk.html': ['js/tango-bridge.js']}
 
 PERSONAS_JSON = os.path.join(HERE, 'personas', 'personas.json')
 PERSONAS_TS = os.path.join(HERE, 'supabase', 'functions', '_shared', 'personas.ts')
@@ -28,10 +29,11 @@ def build_personas():
         f'export const PERSONAS_CONFIG = {body} as const;\n')
 
 PAGES = {
-    'TimeMachine.dc.html': ('index.html', 'Time Machine · facultyaihub.com'),
+    'Intro.dc.html': ('index.html', 'facultyaihub.com · Teaching in the age of AI assistants'),
+    'TimeMachine.dc.html': ('time-machine.html', 'Time Machine · facultyaihub.com'),
     'Tango.dc.html': ('tango.html', 'Tango · facultyaihub.com'),
     'TeachingStudio.dc.html': ('teaching-studio.html', 'Teaching Studio · facultyaihub.com'),
-    'ToolKit.dc.html': ('toolkit.html', 'Tool Kit · facultyaihub.com'),
+    'ToolKit.dc.html': ('toolkit.html', 'Toolkit · facultyaihub.com'),
     'Talk.dc.html': ('talk.html', 'Talk · facultyaihub.com'),
 }
 DESC = 'Preferred futures for teaching entrepreneurship and innovation with AI. / Futuros preferidos para enseñar emprendimiento e innovación con IA.'
@@ -62,6 +64,7 @@ def build_page(src_name, out_name, title):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{PREFS_HEAD}
 <title>{title}</title>
 <meta name="description" content="{DESC}">
 <meta property="og:title" content="{title}">

@@ -36,3 +36,5 @@ async function render() {
 
 render();
 supabase.auth.onAuthStateChange(() => render());
+// The designed pages announce language changes (dc-lite.js), so the button follows ES/EN.
+window.addEventListener('fah:prefs', () => render());

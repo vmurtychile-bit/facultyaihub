@@ -11,8 +11,29 @@
   DCLogic.prototype.setState = function (patch) {
     if (typeof patch === 'function') patch = patch(this.state, this.props);
     this.state = Object.assign({}, this.state, patch);
+    savePrefs(patch);
     if (this.__render) this.__render();
   };
+
+  // Theme and language are shared by every page: the <head> script (build_site.py, PREFS_HEAD) reads them
+  // before the first paint into window.FAH_PREFS, and every change is saved here.
+  function savePrefs(patch) {
+    if (!patch) return;
+    var changed = false;
+    try {
+      if (patch.lang === 'en' || patch.lang === 'es') {
+        localStorage.setItem('fah-lang', patch.lang);
+        document.documentElement.lang = patch.lang;
+        changed = true;
+      }
+      if (typeof patch.dark === 'boolean') {
+        localStorage.setItem('fah-theme', patch.dark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', patch.dark ? 'dark' : 'light');
+        changed = true;
+      }
+    } catch (e) { /* storage blocked: the choice lasts for this page only */ }
+    if (changed) window.dispatchEvent(new Event('fah:prefs'));
+  }
   DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
   window.DCLogic = DCLogic;
 
@@ -132,7 +153,19 @@
     mount: function (Component, templateEl, mountEl, props) {
       var tpl = templateEl.content;
       var inst = new Component(props || {});
+      var prefs = window.FAH_PREFS;
+      if (prefs) {
+        if ('lang' in inst.state) inst.state.lang = prefs.lang;
+        if ('dark' in inst.state) inst.state.dark = prefs.dark;
+      }
+      // Scroll boxes marked data-autoscroll="name" data-count="N" keep their position across re-renders
+      // and jump to the bottom when N grows (chats, forum threads).
+      var scrolls = {};
       inst.__render = function () {
+        Array.prototype.forEach.call(mountEl.querySelectorAll('[data-autoscroll]'), function (n) {
+          var k = n.getAttribute('data-autoscroll');
+          scrolls[k] = { top: n.scrollTop, count: scrolls[k] ? scrolls[k].count : n.getAttribute('data-count') };
+        });
         var active = document.activeElement;
         var path = active && mountEl.contains(active) ? nodePath(mountEl, active) : null;
         var sel = null;
@@ -151,6 +184,12 @@
           if (old) n.parentNode.replaceChild(old, n);
         });
         mountEl.replaceChildren(frag);
+        Array.prototype.forEach.call(mountEl.querySelectorAll('[data-autoscroll]'), function (n) {
+          var k = n.getAttribute('data-autoscroll'), count = n.getAttribute('data-count'), before = scrolls[k];
+          if (!before || before.count !== count) n.scrollTop = n.scrollHeight;
+          else n.scrollTop = before.top;
+          scrolls[k] = { top: n.scrollTop, count: count };
+        });
         if (path) {
           var n = nodeAt(mountEl, path);
           if (n && n.focus) {

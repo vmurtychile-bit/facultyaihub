@@ -28,9 +28,10 @@ body{margin:0}
 <header style="background: var(--hdr); color: var(--hdrFg); padding: 16px 40px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between">
 <a href="TimeMachine.dc.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
 <nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
+<a href="Intro.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site0}}</a>
 <a href="TimeMachine.dc.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site1}}</a>
-<a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
 <a href="Talk.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site5}}</a>
+<a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
 <a href="ToolKit.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
 <div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
 <button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
@@ -39,26 +40,6 @@ body{margin:0}
 <button type="button" onClick="{{toggleTheme}}" style="background: transparent; color: var(--hdrFg); border: 1px solid var(--gold); border-radius: 4px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; cursor: pointer">{{themeLabel}}</button>
 </nav>
 </header>
-
-<section id="intro" aria-label="{{t.introLabel}}" style="padding: 56px 32px 48px; border-bottom: 1px solid var(--line)">
-<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center">
-<div style="flex: 1 1 420px; min-width: 0">
-<p style="margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
-<h1 style="margin: 0 0 20px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
-<p style="margin: 0 0 28px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.introLede}}</p>
-<a href="#picture" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--green); color: var(--onGreen); border-radius: 4px; text-decoration: none; font-weight: 600">{{t.introCta}}</a>
-</div>
-<div style="flex: 1 1 440px; min-width: 0">
-<!-- Intro video (provisional): replace webpages/media/intro.mp4 and intro-poster.jpg, keep the names, run build_site.py. -->
-<h2 style="margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 24px; color: var(--heading)">{{t.videoH}}</h2>
-<video data-keep="intro-video" controls playsinline preload="metadata" poster="media/intro-poster.jpg" aria-label="{{t.videoH}}" style="width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; border-radius: 6px; object-fit: contain">
-<source src="media/intro.mp4" type="video/mp4">
-<a href="media/intro.mp4">{{t.videoFallback}}</a>
-</video>
-<p style="margin: 10px 0 0; font-size: 14px; color: var(--muted)">{{t.videoNote}}</p>
-</div>
-</div>
-</section>
 
 <section aria-label="Timeline" style="background: var(--surface); border-bottom: 1px solid var(--line); padding: 20px 32px">
 <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 48px; align-items: center">
@@ -221,7 +202,7 @@ class Component extends DCLogic {
     var self = this;
     var copy = {
       en: {
-        nav1: 'Welcome', site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Tool Kit', site5: 'Talk', nav2: 'Persona', nav3: 'Preferred future', nav4: 'Assumptions', nav5: 'Dialogue', picLabel: 'Latest vision for', picEmpty: 'No visions yet for this year. Write one below and the pictures re-render with it.', rendering: 'Re-rendering the pictures with this vision\u2026', rerender: 'Re-render with another vision', photoCredit: 'Photos: Universidad del Desarrollo', vAerial: 'Aerial', vBuilding: 'Building', vClassroom: 'Classroom', photoToday: 'Campus today', photoFuture: 'UDD photo, edited to imagine', visionH: 'Picture this future', visionPrompt: 'What does learning look like in', visionPh: 'Write a paragraph about the future you expect or want\u2026', roleL: 'Role', rolePh: 'Innovation faculty', cityL: 'City', addBtn: 'Add my vision to the pictures', picHint: 'Your vision is shown with the pictures for this year and under Latest visions. Re-render to cycle through everyone\u2019s visions.', visionTag: 'Vision', visitor: 'Visitor', justNow: 'just now', nav6: 'Your forecast', dialogueEyebrow: 'Dialogue',
+        nav1: 'Welcome', site0: 'Intro', site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Toolkit', site5: 'Talk', nav2: 'Persona', nav3: 'Preferred future', nav4: 'Assumptions', nav5: 'Dialogue', picLabel: 'Latest vision for', picEmpty: 'No visions yet for this year. Write one below and the pictures re-render with it.', rendering: 'Re-rendering the pictures with this vision\u2026', rerender: 'Re-render with another vision', photoCredit: 'Photos: Universidad del Desarrollo', vAerial: 'Aerial', vBuilding: 'Building', vClassroom: 'Classroom', photoToday: 'Campus today', photoFuture: 'UDD photo, edited to imagine', visionH: 'Picture this future', visionPrompt: 'What does learning look like in', visionPh: 'Write a paragraph about the future you expect or want\u2026', roleL: 'Role', rolePh: 'Innovation faculty', cityL: 'City', addBtn: 'Add my vision to the pictures', picHint: 'Your vision is shown with the pictures for this year and under Latest visions. Re-render to cycle through everyone\u2019s visions.', visionTag: 'Vision', visitor: 'Visitor', justNow: 'just now', nav6: 'Your forecast', dialogueEyebrow: 'Dialogue',
         fcEyebrow: 'Your forecast', fcH: 'What do you predict for', fcHEnd: '?',
         fcIntro: 'Move the five sliders to make your own forecast for the year chosen on the timeline, and compare it with the author\u2019s draft view.',
         fcAuthor: 'Author\u2019s draft view:', fcSame: 'Same as yours', fcNote: 'Your forecast is saved per year, so you can slide through the timeline and predict each one.', fcShare: 'Share my forecast', fcReset: 'Reset this year',
@@ -240,7 +221,7 @@ class Component extends DCLogic {
         colPrep: 'Course prep', colStudents: 'Students', colInst: 'Institutions'
       },
       es: {
-        nav1: 'Bienvenida', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro', nav2: 'Persona', nav3: 'Futuro preferido', nav4: 'Supuestos', nav5: 'Diálogo', picLabel: 'Última visión para', picEmpty: 'Aún no hay visiones para este año. Escribe una abajo y las imágenes se actualizan con ella.', rendering: 'Redibujando las imágenes con esta visión\u2026', rerender: 'Mostrar otra visión', photoCredit: 'Fotos: Universidad del Desarrollo', vAerial: 'Vista aérea', vBuilding: 'Edificio', vClassroom: 'Sala de clases', photoToday: 'El campus hoy', photoFuture: 'Foto UDD editada para imaginar', visionH: 'Imagina este futuro', visionPrompt: '¿Cómo será aprender en', visionPh: 'Escribe un párrafo sobre el futuro que esperas o deseas\u2026', roleL: 'Rol', rolePh: 'Docente de innovación', cityL: 'Ciudad', addBtn: 'Agregar mi visión a las imágenes', picHint: 'Tu visión aparece junto a las imágenes de este año y en Últimas visiones. Usa el botón para recorrer las visiones de todos.', visionTag: 'Visión', visitor: 'Visitante', justNow: 'recién', nav6: 'Tu pronóstico', dialogueEyebrow: 'Diálogo',
+        nav1: 'Bienvenida', site0: 'Introducción', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro', nav2: 'Persona', nav3: 'Futuro preferido', nav4: 'Supuestos', nav5: 'Diálogo', picLabel: 'Última visión para', picEmpty: 'Aún no hay visiones para este año. Escribe una abajo y las imágenes se actualizan con ella.', rendering: 'Redibujando las imágenes con esta visión\u2026', rerender: 'Mostrar otra visión', photoCredit: 'Fotos: Universidad del Desarrollo', vAerial: 'Vista aérea', vBuilding: 'Edificio', vClassroom: 'Sala de clases', photoToday: 'El campus hoy', photoFuture: 'Foto UDD editada para imaginar', visionH: 'Imagina este futuro', visionPrompt: '¿Cómo será aprender en', visionPh: 'Escribe un párrafo sobre el futuro que esperas o deseas\u2026', roleL: 'Rol', rolePh: 'Docente de innovación', cityL: 'Ciudad', addBtn: 'Agregar mi visión a las imágenes', picHint: 'Tu visión aparece junto a las imágenes de este año y en Últimas visiones. Usa el botón para recorrer las visiones de todos.', visionTag: 'Visión', visitor: 'Visitante', justNow: 'recién', nav6: 'Tu pronóstico', dialogueEyebrow: 'Diálogo',
         fcEyebrow: 'Tu pronóstico', fcH: '¿Qué predices para', fcHEnd: '?',
         fcIntro: 'Mueve los cinco deslizadores para hacer tu propio pronóstico del año elegido en la línea de tiempo y compáralo con la visión preliminar del autor.',
         fcAuthor: 'Visión preliminar del autor:', fcSame: 'Igual que la tuya', fcNote: 'Tu pronóstico se guarda por año, así que puedes recorrer la línea de tiempo y predecir cada uno.', fcShare: 'Compartir mi pronóstico', fcReset: 'Reiniciar este año',
