@@ -31,7 +31,9 @@ const PERSONA_IDS: PersonaId[] = ['dean', 'researcher', 'practitioner'];
 const KINDS: Kind[] = ['chat', 'meeting', 'vision', 'debate'];
 const MAX_TEXT = 1500;
 const HISTORY_MESSAGES = 12;
-const MAX_OUTPUT_TOKENS = 400;
+// Room for the model's own thinking plus a 2-4 sentence reply. With 400, Haiku 5.5 sometimes spent the whole
+// budget thinking on long Faculty Meeting turns and returned no text (stop_reason max_tokens).
+const MAX_OUTPUT_TOKENS = 1200;
 // Anthropic errors that mean "no money left" (credit balance, spend limit, billing).
 const BILLING_ERROR = /credit balance|spend limit|spending limit|billing|insufficient|Anthropic 402/i;
 
