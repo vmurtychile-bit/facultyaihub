@@ -4,6 +4,29 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
+Changes requested by Vik on 14 Dec 2026 (round 1), and his new welcome video.
+
+### Added
+- Intro page (`index.html`): the welcome video and introduction, now the home page. Vik's new welcome video (3:40) with a new poster replaces the provisional one; the text says "a short welcome". Old links `/#picture` and `/#latest` go to the Time Machine.
+- Time Machine: AI pictures for each vision. A signed-in user's vision gets three pictures (aerial, building, classroom) made once from the campus photo of that year and the vision's text, and stored in Storage (bucket `vision-images`). Edge Function `future-image` (Mistral image tool, secret `MISTRAL_API_KEY`), daily limit of renders per user (`images_daily_limit`, default 3).
+- Talk: an open forum. Everyone sees the same three threads with Vik's questions; signed-in users post comments and delete their own; anyone signed in can ask an expert for one message (`talk_turns_daily_limit`, default 20 per day). Table `talk_messages`.
+- Admin page: continuous mode (admins only) where the experts take turns in a Talk thread, up to 30 turns; moderation of visions (deletes the vision and its pictures); admins can change the daily limits. The AI switch and the monthly budget stay superadmin-only.
+- Toolkit: screenshot of the VIBE Teaching Studio on its card, and book covers in What to Read Now (saved in `images/`).
+- Theme (light/dark) and language are remembered on every page (`src/js/prefs.js`); without a saved choice they follow the device.
+
+### Changed
+- Menu: Intro · Time Machine · Talk · Tango · Toolkit ("Tool Kit" is now "Toolkit").
+- Time Machine: five years on the timeline (2027, 2030 active; 2035, 2040, 2050 shown as "Coming soon"); "Re-render with another vision" shows another vision with its pictures and never calls the AI; the experts comment on the vision shown, without typing; compact sliders; scrollable latest visions.
+- Tango: the conversation comes first, right under "It takes two to tango."; chat bubbles (you on the right, the experts on the left with photo, name and role); the chat scrolls to the last message; the expert cards are compact and below.
+- Toolkit: Teaching Studio card title "Design AI powered learning experiences with VIBE Teaching Studio, pilot by Guillermo Paz and Professor Vik Murty". *How Learning Works* (2nd ed.) is credited to Lovett et al., as on its cover.
+- Account: invitation links ask the new user to choose a password. Site URL is https://www.facultyaihub.com.
+- Tango function: kinds `forum` and `forum_auto` (admins only); replies can be up to 1200 tokens (short replies were being cut off).
+
+### Removed
+- Talk: the synthetic debates that ran on their own for every visitor (replaced by the forum and the admin continuous mode).
+
 ## [0.4.0] - 2026-12-14
 
 Changes requested by Vik on 13 Dec 2026, and his provisional intro video.

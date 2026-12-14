@@ -6,6 +6,12 @@
   --heading: #1B2A41; --muted: #555E69; --green: #006644; --onGreen: #FAF8F3;
   --udd: #005293; --gold: #9A7A45; --hdr: #1B2A41; --hdrFg: #FAF8F3; --error: #A4262C;
 }
+/* Dark theme, same palette as the designed pages (.pf.dark). Chosen once, remembered on every page (js/prefs.js). */
+html[data-theme="dark"] {
+  --ink: #E6E2D8; --paper: #12161D; --surface: #1B212B; --line: #2F3744;
+  --heading: #F3EFE6; --muted: #A3ABB8; --green: #4DB58A; --onGreen: #0B1A13;
+  --udd: #6FA8DC; --gold: #C9A46A; --hdr: #0A0E14; --hdrFg: #F3EFE6; --error: #F28B8B;
+}
 
 /* Account widget, shown on every page */
 .fah-account-widget {
