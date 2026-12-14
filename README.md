@@ -8,13 +8,14 @@ Live at https://facultyaihub.com (also https://facultyaihub.vercel.app).
 
 ```
 webpages/        Page sources (Claude Design canvas format, .dc.html) and images
-  TimeMachine.dc.html     Timeline 2026–2050, campus views, forecasts, visions, dialogue
-  Tango.dc.html           Spar or converse with three synthetic experts
+  Intro.dc.html           Home page: welcome video and introduction
+  TimeMachine.dc.html     Timeline 2027–2050, campus views, visions with AI pictures, forecasts, expert comments
+  Tango.dc.html           Private chat with three synthetic experts, one at a time or as a Faculty Meeting
   TeachingStudio.dc.html  Link-out to the VIBE Teaching Studio
-  ToolKit.dc.html         Resources, AI-in-higher-ed news agent, recommended tools
-  Talk.dc.html            Forum on AI in education
-  canvas.json             Canvas layout of the five pages
-  images/                 UDD campus photos (2026) and edited future versions (2030–2050), persona photos
+  ToolKit.dc.html         Resources, AI-in-higher-ed news agent, What to Read Now
+  Talk.dc.html            Open forum: three threads, comments and expert turns
+  canvas.json             Canvas layout of the pages
+  images/                 UDD campus photos, future versions, persona photos, Teaching Studio screenshot, book covers
   media/                  Intro video (intro.mp4) and its poster (intro-poster.jpg)
 personas/        Persona definitions (bios, stances, draft system prompts) and headshots
 site/            The deployable static website (built from webpages/), served by Vercel
@@ -50,8 +51,9 @@ Details, and how to undo a change or a release, in [CONTRIBUTING.md](CONTRIBUTIN
 Secret keys (AI, database) are never committed: they live in Supabase Edge Function secrets.
 
 ## Status
-- Design mock: forms, chat replies and the news "Refresh" are simulated; nothing is saved yet.
-- In progress (branch `develop`): user accounts and roles, Tango experts on Claude, Time Machine image creator.
+- Live: accounts and roles, Tango experts on Claude with history, Talk forum, Time Machine visions.
+- Time Machine AI pictures are ready but wait for the `MISTRAL_API_KEY` secret (see `docs/operations.md`).
+- Still simulated: the news "Refresh" in Toolkit.
 - Hosting: Vercel serves `site/` (project root directory `site`, no build step).
 
 ## Notes

@@ -3,7 +3,9 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_JS_URL } from './config.js';
 
 // Read before the client starts: it removes the tokens from the URL once it has used them.
-export const cameFromRecoveryLink = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
+// Invitation and password-reset links both end with the visitor choosing a password.
+const linkType = new URLSearchParams(location.hash.slice(1)).get('type');
+export const cameFromRecoveryLink = linkType === 'recovery' || linkType === 'invite';
 
 const { createClient } = await import(SUPABASE_JS_URL);
 

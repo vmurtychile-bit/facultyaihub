@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="js/prefs.js"></script>
 <title>Tango · facultyaihub.com</title>
 <meta name="description" content="Preferred futures for teaching entrepreneurship and innovation with AI. / Futuros preferidos para enseñar emprendimiento e innovación con IA.">
 <meta property="og:title" content="Tango · facultyaihub.com">
@@ -11,8 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-.pf{--ink:#1F2328;--paper:#FAF8F3;--surface:#F1EEE6;--line:#D9D2C2;--heading:#1B2A41;--muted:#555E69;--green:#006644;--onGreen:#FAF8F3;--udd:#005293;--gold:#9A7A45;--hdr:#1B2A41;--hdrFg:#FAF8F3}
-.pf.dark{--ink:#E6E2D8;--paper:#12161D;--surface:#1B212B;--line:#2F3744;--heading:#F3EFE6;--muted:#A3ABB8;--green:#4DB58A;--onGreen:#0B1A13;--udd:#6FA8DC;--gold:#C9A46A;--hdr:#0A0E14;--hdrFg:#F3EFE6}
+.pf{--ink:#1F2328;--paper:#FAF8F3;--surface:#F1EEE6;--line:#D9D2C2;--heading:#1B2A41;--muted:#555E69;--green:#006644;--onGreen:#FAF8F3;--udd:#005293;--gold:#9A7A45;--hdr:#1B2A41;--hdrFg:#FAF8F3;--you:#DCEFE3;--youLine:#B5D9C3}
+.pf.dark{--ink:#E6E2D8;--paper:#12161D;--surface:#1B212B;--line:#2F3744;--heading:#F3EFE6;--muted:#A3ABB8;--green:#4DB58A;--onGreen:#0B1A13;--udd:#6FA8DC;--gold:#C9A46A;--hdr:#0A0E14;--hdrFg:#F3EFE6;--you:#1D3A2D;--youLine:#2E5A45}
 .pf a{color:var(--green)}
 .pf a:hover{color:var(--heading)}
 .pf input,.pf textarea,.pf select{font:inherit;color:var(--ink);background:var(--paper)}
@@ -33,11 +34,12 @@ body{margin:0}
 
 <div class="pf {{themeClass}}" style="background: var(--paper); color: var(--ink); font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 17px; line-height: 1.6; min-height: 100%">
 <header style="background: var(--hdr); color: var(--hdrFg); padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
-<a href="index.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
+<a href="time-machine.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
 <nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
-<a href="index.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site1}}</a>
-<a href="tango.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site2}}</a>
+<a href="index.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site0}}</a>
+<a href="time-machine.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site1}}</a>
 <a href="talk.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site5}}</a>
+<a href="tango.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site2}}</a>
 <a href="toolkit.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
 <div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
 <button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
@@ -46,34 +48,14 @@ body{margin:0}
 <button type="button" onClick="{{toggleTheme}}" style="background: transparent; color: var(--hdrFg); border: 1px solid var(--gold); border-radius: 4px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; cursor: pointer">{{themeLabel}}</button>
 </nav>
 </header>
-<main style="max-width: 1120px; margin: 0 auto; padding: 64px 32px 96px">
+<main style="max-width: 1120px; margin: 0 auto; padding: 48px 32px 96px">
 <p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
-<h1 style="margin: 0 0 16px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
-<p style="margin: 0 0 40px; max-width: 760px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.lede}}</p>
+<h1 style="margin: 0 0 24px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
-<sc-for list="{{personas}}" as="p" hint-placeholder-count="3">
-<article style="border: 1px solid var(--line); border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; background: var(--paper)">
-<div style="display: flex; gap: 14px; align-items: center">
-<img src="{{p.photo}}" alt="{{p.photoAlt}}" width="72" height="72" loading="lazy" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: 0 0 auto; border: 2px solid var(--line)">
-<div>
-<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{p.title}}</div>
-<h2 style="margin: 2px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.25; color: var(--heading)">{{p.name}}</h2>
-</div>
-</div>
-<span style="align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--muted); color: var(--muted)">{{t.synthetic}}</span>
-<p style="margin: 0; font-size: 16px">{{p.bio}}</p>
-<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.4; color: var(--heading)">“{{p.stance}}”</p>
-<div style="font-size: 14px; color: var(--muted)"><strong style="color: var(--ink)">{{t.cares}}</strong> {{p.cares}}</div>
-<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.btnStyle}}">{{p.btnLabel}}</button>
-</article>
-</sc-for>
-</div>
-
-<section aria-label="Conversation" style="margin-top: 40px; background: var(--surface); border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<section id="talking" aria-label="{{t.convLabel}}" style="background: var(--surface); border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
-<h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 30px; color: var(--heading); margin: 0">{{t.talkWith}} {{whoLabel}}</h2>
-<div role="group" aria-label="Mode" style="display: flex; gap: 8px; flex-wrap: wrap">
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.25; color: var(--heading)">{{t.talkWith}} {{whoLabel}}</h2>
+<div role="group" aria-label="{{t.modeLabel}}" style="display: flex; gap: 8px; flex-wrap: wrap">
 <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
 <button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="{{m.style}}">{{m.label}}</button>
 </sc-for>
@@ -82,19 +64,20 @@ body{margin:0}
 <div role="group" aria-label="{{t.whoLabel}}" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
 <span style="font-size: 14px; color: var(--muted)">{{t.whoLabel}}:</span>
 <sc-for list="{{whos}}" as="w" hint-placeholder-count="3">
-<button type="button" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="{{w.style}}"><span aria-hidden="true">{{w.mark}}</span> {{w.label}}</button>
+<button type="button" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="{{w.style}}"><img src="{{w.photo}}" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: 0 0 auto"> {{w.label}}</button>
 </sc-for>
 <button type="button" onClick="{{pickMeeting}}" aria-pressed="{{meetingOn}}" style="{{meetingStyle}}"><span aria-hidden="true">{{meetingMark}}</span> {{t.meeting}}</button>
 </div>
 <p style="margin: 0; font-size: 15px; color: var(--muted)">{{modeHint}}</p>
 <sc-if value="{{notice}}"><p role="status" style="margin: 0; font-size: 15px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{notice}}</p></sc-if>
-<div style="background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 180px">
-<sc-if value="{{noMsgs}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; color: var(--muted)">{{t.empty}}</p></sc-if>
+<div data-autoscroll="tango-chat" data-count="{{msgCount}}" role="log" aria-live="polite" aria-label="{{t.chatLabel}}" style="height: min(62vh, 540px); min-height: 280px; overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{noMsgs}}" hint-placeholder-val="{{ true }}"><p style="margin: auto; max-width: 520px; text-align: center; color: var(--muted)">{{t.empty}}</p></sc-if>
 <sc-for list="{{msgs}}" as="g" hint-placeholder-count="0">
 <div style="{{g.rowStyle}}">
+<sc-if value="{{g.synthetic}}"><img src="{{g.photo}}" alt="" width="40" height="40" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: 0 0 auto; border: 2px solid {{g.color}}"></sc-if>
 <div style="{{g.bubbleStyle}}">
-<div style="font-size: 13px; font-weight: 700; color: {{g.whoColor}}">{{g.who}} <span style="font-weight: 400; color: var(--muted)">{{g.meta}}</span></div>
-<div class="{{g.textClass}}" style="white-space: pre-line">{{g.text}}</div>
+<div style="font-size: 13px; line-height: 1.35; margin-bottom: 4px"><strong style="color: {{g.color}}">{{g.who}}</strong><sc-if value="{{g.synthetic}}"> <span style="color: var(--muted)">· {{g.role}}</span> <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--muted); color: var(--muted)">{{t.synthShort}}</span></sc-if> <span style="color: var(--muted)">{{g.meta}}</span></div>
+<div class="{{g.textClass}}" style="white-space: pre-line; font-size: 16px">{{g.text}}</div>
 </div>
 </div>
 </sc-for>
@@ -116,6 +99,29 @@ body{margin:0}
 <sc-if value="{{signedOut}}"> <a href="account.html">{{t.signIn}}</a></sc-if>
 <sc-if value="{{signedIn}}"> <a href="history.html">{{t.history}}</a></sc-if>
 </p>
+</section>
+
+<section aria-labelledby="meet-h" style="margin-top: 48px">
+<h2 id="meet-h" style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 26px; color: var(--heading)">{{t.meetH}}</h2>
+<p style="margin: 0 0 20px; max-width: 760px; font-size: 16px; color: var(--muted)">{{t.lede}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+<sc-for list="{{personas}}" as="p" hint-placeholder-count="3">
+<article style="border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--paper)">
+<div style="display: flex; gap: 12px; align-items: center">
+<img src="{{p.photo}}" alt="{{p.photoAlt}}" width="52" height="52" loading="lazy" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: 0 0 auto; border: 2px solid var(--line)">
+<div style="min-width: 0">
+<div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{p.title}}</div>
+<h3 style="margin: 2px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 19px; line-height: 1.25; color: var(--heading)">{{p.name}}</h3>
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted)">{{t.synthetic}}</span>
+</div>
+</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.4; color: var(--heading)">“{{p.stance}}”</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">{{p.bio}}</p>
+<div style="font-size: 13px; color: var(--muted)"><strong style="color: var(--ink)">{{t.cares}}</strong> {{p.cares}}</div>
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.btnStyle}}">{{p.btnLabel}}</button>
+</article>
+</sc-for>
+</div>
 </section>
 </main>
 <footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
@@ -159,7 +165,7 @@ class Component extends DCLogic {
       setEn: function () { self.setState({ lang: 'en' }); }
     };
 
-    var copy = { en: {"site1": "Time Machine", "site2": "Tango", "site3": "Teaching Studio", "site4": "Tool Kit", "site5": "Talk", "eyebrow": "Tango · Synthetic experts", "h1": "It takes two to tango.", "lede": "A dean, a researcher and a practitioner, all teaching in a university. They are synthetic personas, not real people, built to represent three views you meet on every campus. Spar with them or think out loud with them.", "synthetic": "Synthetic persona", "synthShort": "synthetic", "cares": "Cares about:", "sparWith": "Engage with the", "convWith": "Talk with the", "talkWith": "Talking with", "spar": "Critical: they push back", "converse": "Collaborative: they build on it", "whoLabel": "Who answers", "on": "On", "off": "Off", "and": "and", "sparHint": "Critical mode: each expert challenges your idea from their side of campus.", "convHint": "Collaborative mode: each expert builds on your idea and suggests a next step.", "empty": "Pick an expert or the Faculty Meeting, choose a mode, and make a claim about AI in teaching.", "try": "Try:", "starters": ["We should ban AI in exams.", "AI will cut my prep time in half.", "Students no longer need to learn to write.", "I want to use AI personas in my case class."], "yourMsg": "Your claim or question", "ph": "Make a claim about AI in teaching…", "send": "Send", "clear": "Clear", "you": "You", "demoNote": "Demo: replies in this mock are scripted. On the live site each persona runs on an AI model with its bio as instructions, and is always labelled as synthetic.", "footer": "Personas on this page are synthetic and do not represent real people.", "meeting": "Faculty Meeting", "meetingHint": "Faculty Meeting: the three experts discuss your idea among themselves, each reacting to what the others say.", "photoAlt": "Portrait of {name}, synthetic persona (AI-generated image)", "thinking": "is thinking…", "scripted": "scripted reply", "aiNote": "Replies come from AI: each expert runs on a different Claude model, and can be wrong. Your conversations are saved in your history.", "signedOutNote": "These replies are scripted. Sign in to talk with the experts using AI.", "signIn": "Sign in", "history": "My conversations", "limitNote": "You reached today's limit of AI messages, so these replies are scripted. Come back tomorrow.", "budgetNote": "This month's AI budget is used up, so these replies are scripted.", "aiOffNote": "AI replies are switched off right now, so these replies are scripted.", "aiErrorNote": "The AI could not answer just now, so these replies are scripted. Try again in a moment.", "partialNote": "One expert could not answer with AI, so that reply is scripted."}, es: {"site1": "Máquina del tiempo", "site2": "Tango", "site3": "Estudio de Enseñanza", "site4": "Caja de herramientas", "site5": "Foro", "eyebrow": "Tango · Expertos sintéticos", "h1": "Se necesitan dos para bailar tango.", "lede": "Una decana, un investigador y una practicante, todos docentes universitarios. Son personas sintéticas, no reales, creadas para representar tres miradas que existen en todo campus. Debate con ellas o piensa en voz alta.", "synthetic": "Persona sintética", "synthShort": "sintética", "cares": "Le importa:", "sparWith": "Interactuar con", "convWith": "Conversar con", "talkWith": "Conversando con", "spar": "Crítico: te contradicen", "converse": "Colaborativo: construyen sobre tu idea", "whoLabel": "Quién responde", "on": "Activo", "off": "Inactivo", "and": "y", "sparHint": "Modo crítico: cada experto cuestiona tu idea desde su lugar en la universidad.", "convHint": "Modo colaborativo: cada experto construye sobre tu idea y sugiere un siguiente paso.", "empty": "Elige un experto o la Reunión de facultad, elige un modo y plantea una afirmación sobre la IA en la docencia.", "try": "Prueba:", "starters": ["Deberíamos prohibir la IA en los exámenes.", "La IA reducirá mi preparación a la mitad.", "Los estudiantes ya no necesitan aprender a escribir.", "Quiero usar personas de IA en mi clase de casos."], "yourMsg": "Tu afirmación o pregunta", "ph": "Plantea una afirmación sobre la IA en la docencia…", "send": "Enviar", "clear": "Limpiar", "you": "Tú", "demoNote": "Demo: en esta maqueta las respuestas están predefinidas. En el sitio real cada persona funciona con un modelo de IA usando su biografía como instrucciones, y siempre se indica que es sintética.", "footer": "Las personas de esta página son sintéticas y no representan a personas reales.", "meeting": "Reunión de facultad", "meetingHint": "Reunión de facultad: los tres expertos discuten tu idea entre ellos, y cada uno reacciona a lo que dicen los demás.", "photoAlt": "Retrato de {name}, persona sintética (imagen generada con IA)", "thinking": "está pensando…", "scripted": "respuesta predefinida", "aiNote": "Las respuestas vienen de IA: cada experto funciona con un modelo distinto de Claude, y puede equivocarse. Tus conversaciones quedan guardadas en tu historial.", "signedOutNote": "Estas respuestas son predefinidas. Inicia sesión para conversar con los expertos usando IA.", "signIn": "Iniciar sesión", "history": "Mis conversaciones", "limitNote": "Llegaste al límite de mensajes con IA de hoy, así que estas respuestas son predefinidas. Vuelve mañana.", "budgetNote": "Se usó el presupuesto de IA de este mes, así que estas respuestas son predefinidas.", "aiOffNote": "Las respuestas con IA están apagadas en este momento, así que estas respuestas son predefinidas.", "aiErrorNote": "La IA no pudo responder ahora, así que estas respuestas son predefinidas. Inténtalo de nuevo en un momento.", "partialNote": "Un experto no pudo responder con IA, así que esa respuesta es predefinida."} };
+    var copy = { en: {"site0": "Intro", "site1": "Time Machine", "site2": "Tango", "site3": "Teaching Studio", "site4": "Toolkit", "site5": "Talk", "eyebrow": "Tango · Synthetic experts", "h1": "It takes two to tango.", "lede": "A dean, a researcher and a practitioner, all teaching in a university. They are synthetic personas, not real people, built to represent three views you meet on every campus. Spar with them or think out loud with them.", "synthetic": "Synthetic persona", "synthShort": "synthetic", "cares": "Cares about:", "sparWith": "Engage with the", "convWith": "Talk with the", "talkWith": "Talking with", "convLabel": "Conversation", "modeLabel": "Mode", "chatLabel": "Your conversation with the experts", "meetH": "Meet the experts", "spar": "Critical: they push back", "converse": "Collaborative: they build on it", "whoLabel": "Who answers", "on": "On", "off": "Off", "and": "and", "sparHint": "Critical mode: each expert challenges your idea from their side of campus.", "convHint": "Collaborative mode: each expert builds on your idea and suggests a next step.", "empty": "Pick an expert or the Faculty Meeting, choose a mode, and make a claim about AI in teaching.", "try": "Try:", "starters": ["We should ban AI in exams.", "AI will cut my prep time in half.", "Students no longer need to learn to write.", "I want to use AI personas in my case class."], "yourMsg": "Your claim or question", "ph": "Make a claim about AI in teaching…", "send": "Send", "clear": "Clear", "you": "You", "demoNote": "Demo: replies in this mock are scripted. On the live site each persona runs on an AI model with its bio as instructions, and is always labelled as synthetic.", "footer": "Personas on this page are synthetic and do not represent real people.", "meeting": "Faculty Meeting", "meetingHint": "Faculty Meeting: the three experts discuss your idea among themselves, each reacting to what the others say.", "photoAlt": "Portrait of {name}, synthetic persona (AI-generated image)", "thinking": "is thinking…", "scripted": "scripted reply", "aiNote": "Replies come from AI: each expert runs on a different Claude model, and can be wrong. Your conversations are saved in your history.", "signedOutNote": "These replies are scripted. Sign in to talk with the experts using AI.", "signIn": "Sign in", "history": "My conversations", "limitNote": "You reached today's limit of AI messages, so these replies are scripted. Come back tomorrow.", "budgetNote": "This month's AI budget is used up, so these replies are scripted.", "aiOffNote": "AI replies are switched off right now, so these replies are scripted.", "aiErrorNote": "The AI could not answer just now, so these replies are scripted. Try again in a moment.", "partialNote": "One expert could not answer with AI, so that reply is scripted."}, es: {"site0": "Introducción", "site1": "Máquina del tiempo", "site2": "Tango", "site3": "Estudio de Enseñanza", "site4": "Caja de herramientas", "site5": "Foro", "eyebrow": "Tango · Expertos sintéticos", "h1": "Se necesitan dos para bailar tango.", "lede": "Una decana, un investigador y una practicante, todos docentes universitarios. Son personas sintéticas, no reales, creadas para representar tres miradas que existen en todo campus. Debate con ellas o piensa en voz alta.", "synthetic": "Persona sintética", "synthShort": "sintética", "cares": "Le importa:", "sparWith": "Interactuar con", "convWith": "Conversar con", "talkWith": "Conversando con", "convLabel": "Conversación", "modeLabel": "Modo", "chatLabel": "Tu conversación con los expertos", "meetH": "Conoce a los expertos", "spar": "Crítico: te contradicen", "converse": "Colaborativo: construyen sobre tu idea", "whoLabel": "Quién responde", "on": "Activo", "off": "Inactivo", "and": "y", "sparHint": "Modo crítico: cada experto cuestiona tu idea desde su lugar en la universidad.", "convHint": "Modo colaborativo: cada experto construye sobre tu idea y sugiere un siguiente paso.", "empty": "Elige un experto o la Reunión de facultad, elige un modo y plantea una afirmación sobre la IA en la docencia.", "try": "Prueba:", "starters": ["Deberíamos prohibir la IA en los exámenes.", "La IA reducirá mi preparación a la mitad.", "Los estudiantes ya no necesitan aprender a escribir.", "Quiero usar personas de IA en mi clase de casos."], "yourMsg": "Tu afirmación o pregunta", "ph": "Plantea una afirmación sobre la IA en la docencia…", "send": "Enviar", "clear": "Limpiar", "you": "Tú", "demoNote": "Demo: en esta maqueta las respuestas están predefinidas. En el sitio real cada persona funciona con un modelo de IA usando su biografía como instrucciones, y siempre se indica que es sintética.", "footer": "Las personas de esta página son sintéticas y no representan a personas reales.", "meeting": "Reunión de facultad", "meetingHint": "Reunión de facultad: los tres expertos discuten tu idea entre ellos, y cada uno reacciona a lo que dicen los demás.", "photoAlt": "Retrato de {name}, persona sintética (imagen generada con IA)", "thinking": "está pensando…", "scripted": "respuesta predefinida", "aiNote": "Las respuestas vienen de IA: cada experto funciona con un modelo distinto de Claude, y puede equivocarse. Tus conversaciones quedan guardadas en tu historial.", "signedOutNote": "Estas respuestas son predefinidas. Inicia sesión para conversar con los expertos usando IA.", "signIn": "Iniciar sesión", "history": "Mis conversaciones", "limitNote": "Llegaste al límite de mensajes con IA de hoy, así que estas respuestas son predefinidas. Vuelve mañana.", "budgetNote": "Se usó el presupuesto de IA de este mes, así que estas respuestas son predefinidas.", "aiOffNote": "Las respuestas con IA están apagadas en este momento, así que estas respuestas son predefinidas.", "aiErrorNote": "La IA no pudo responder ahora, así que estas respuestas son predefinidas. Inténtalo de nuevo en un momento.", "partialNote": "Un experto no pudo responder con IA, así que esa respuesta es predefinida."} };
     var T = copy[lang];
 
     var P = {
@@ -197,11 +203,15 @@ class Component extends DCLogic {
         photo: 'images/persona-' + k + '.jpg', photoAlt: T.photoAlt.replace('{name}', L.name),
         btnLabel: (on ? '✓ ' : '') + (mode === 'spar' ? T.sparWith : T.convWith) + ' ' + L.role.toLowerCase(),
         btnStyle: chip(who === k) + '; margin-top: auto',
-        pick: function () { pick(k); } };
+        pick: function () {
+          pick(k);
+          var box = document.getElementById('talking');
+          if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } };
     });
     var whos = order.map(function (k) {
       var on = who === k;
-      return { label: P[k][lang].role, on: on, mark: on ? '●' : '○', style: chip(on), pick: function () { pick(k); } };
+      return { label: P[k][lang].role, on: on, photo: 'images/persona-' + k + '.jpg', style: chip(on) + '; display: inline-flex; align-items: center; gap: 8px; padding-left: 6px', pick: function () { pick(k); } };
     });
     var modes = ['spar', 'converse'].map(function (k) {
       return { label: k === 'spar' ? T.spar : T.converse, on: mode === k, style: chip(mode === k), pick: function () { self.setState({ mode: k }); } };
@@ -258,21 +268,27 @@ class Component extends DCLogic {
         });
       });
     };
+    var COLOR = { dean: 'var(--heading)', researcher: 'var(--udd)', practitioner: 'var(--green)' };
+    var replied = 0;
     var msgs = this.state.msgs.map(function (m) {
       var you = m.from === 'you';
       var d = you ? null : P[m.from];
+      if (!you && !m.thinking) replied++;
       var meta = you || m.thinking ? '' : '· ' + (m.scripted ? T.scripted : (MODEL_LABELS[m.model] || m.model || ''));
-      return { text: m.thinking ? d[lang].name.split(' ')[0] + ' ' + T.thinking : m.text, meta: meta, textClass: m.thinking ? 'pf-thinking' : '',
-        who: you ? T.you : d[lang].name + ' · ' + d[lang].role + ' (' + T.synthShort + ')',
-        whoColor: you ? 'var(--green)' : d.color === '#1B2A41' ? 'var(--heading)' : d.color === '#005293' ? 'var(--udd)' : 'var(--green)',
-        rowStyle: 'display: flex; justify-content: ' + (you ? 'flex-end' : 'flex-start'),
-        bubbleStyle: 'max-width: 78%; padding: 10px 14px; border-radius: 8px; ' + (you ? 'background: var(--surface); border: 1px solid var(--line)' : 'background: var(--paper); border: 1px solid var(--line); border-left: 3px solid ' + (d.color === '#1B2A41' ? 'var(--heading)' : d.color === '#005293' ? 'var(--udd)' : 'var(--green)')) };
+      var color = you ? 'var(--green)' : COLOR[m.from];
+      return { synthetic: !you, photo: you ? '' : 'images/persona-' + m.from + '.jpg', color: color,
+        who: you ? T.you : d[lang].name, role: you ? '' : d[lang].role, meta: meta,
+        text: m.thinking ? d[lang].name.split(' ')[0] + ' ' + T.thinking : m.text, textClass: m.thinking ? 'pf-thinking' : '',
+        rowStyle: 'display: flex; gap: 8px; align-items: flex-end; justify-content: ' + (you ? 'flex-end' : 'flex-start'),
+        bubbleStyle: 'max-width: min(78%, 680px); padding: 8px 12px 10px; ' + (you
+          ? 'border-radius: 14px 14px 4px 14px; background: var(--you); border: 1px solid var(--youLine)'
+          : 'border-radius: 14px 14px 14px 4px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid ' + color) };
     });
     var starters = T.starters.map(function (s) { return { label: s, pick: function () { sendText(s); } }; });
 
     var note = !bridge ? T.demoNote : signedIn ? T.aiNote : T.signedOutNote;
 
-    return Object.assign(common, { t: T }, { personas: personas, whos: whos, modes: modes, whoLabel: whoLabel, msgs: msgs, noMsgs: msgs.length === 0,
+    return Object.assign(common, { t: T }, { personas: personas, whos: whos, modes: modes, whoLabel: whoLabel, msgs: msgs, noMsgs: msgs.length === 0, msgCount: msgs.length + ':' + replied,
       modeHint: (meeting ? T.meetingHint + ' ' : '') + (mode === 'spar' ? T.sparHint : T.convHint), starters: starters, draft: this.state.draft,
       meetingOn: meeting, meetingMark: meeting ? '●' : '○', meetingStyle: chip(meeting),
       pickMeeting: function () { pick('meeting'); },

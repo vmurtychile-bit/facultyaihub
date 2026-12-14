@@ -27,9 +27,10 @@ body{margin:0}
 <header style="background: var(--hdr); color: var(--hdrFg); padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
 <a href="TimeMachine.dc.html" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 21px; color: var(--hdrFg); text-decoration: none">facultyaihub<span style="color: var(--gold)">.com</span></a>
 <nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-size: 15px">
+<a href="Intro.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site0}}</a>
 <a href="TimeMachine.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site1}}</a>
-<a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
 <a href="Talk.dc.html" aria-current="page" style="color: var(--hdrFg); text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--gold); padding: 4px 0">{{t.site5}}</a>
+<a href="Tango.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site2}}</a>
 <a href="ToolKit.dc.html" style="color: var(--hdrFg); text-decoration: none; opacity: 0.85; padding: 4px 0">{{t.site4}}</a>
 <div role="group" aria-label="Language" style="display: flex; border: 1px solid var(--gold); border-radius: 4px; overflow: hidden">
 <button type="button" onClick="{{setEs}}" aria-pressed="{{isEs}}" style="{{esStyle}}">ES</button>
@@ -38,38 +39,46 @@ body{margin:0}
 <button type="button" onClick="{{toggleTheme}}" style="background: transparent; color: var(--hdrFg); border: 1px solid var(--gold); border-radius: 4px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; cursor: pointer">{{themeLabel}}</button>
 </nav>
 </header>
-<main style="max-width: 1240px; margin: 0 auto; padding: 64px 32px 96px">
+<main style="max-width: 1280px; margin: 0 auto; padding: 56px 32px 96px">
 <p style="margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted)">{{t.eyebrow}}</p>
 <h1 style="margin: 0 0 16px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.12; color: var(--heading)">{{t.h1}}</h1>
-<p style="margin: 0 0 16px; max-width: 760px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.lede}}</p>
-<p style="margin: 0 0 36px; max-width: 760px; font-size: 14px; color: var(--muted)">{{note}}<sc-if value="{{signedOut}}"> <a href="account.html">{{t.signIn}}</a></sc-if></p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start">
-<sc-for list="{{debates}}" as="d" hint-placeholder-count="3">
-<article style="border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 12px; background: var(--paper); min-width: 0">
-<span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{d.num}} · {{t.byAuthor}}</span>
-<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.3; color: var(--heading)">{{d.title}}</h2>
-<p style="margin: 0; font-size: 16px">{{d.body}}</p>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-<sc-if value="{{d.canStart}}"><button type="button" onClick="{{d.start}}" style="min-height: 44px; padding: 0 16px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{d.startLabel}}</button></sc-if>
-<sc-if value="{{d.canPause}}"><button type="button" onClick="{{d.pause}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--heading); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.pause}}</button></sc-if>
-<sc-if value="{{d.canResume}}"><button type="button" onClick="{{d.resume}}" style="min-height: 44px; padding: 0 16px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.resume}}</button></sc-if>
-<sc-if value="{{d.canStop}}"><button type="button" onClick="{{d.stop}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--line); background: transparent; color: var(--heading); border-radius: 4px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.stop}}</button></sc-if>
+<p style="margin: 0 0 12px; max-width: 780px; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: var(--muted)">{{t.lede}}</p>
+<p style="margin: 0 0 32px; max-width: 780px; font-size: 14px; color: var(--muted)">{{note}}<sc-if value="{{signedOut}}"> <a href="account.html">{{t.signIn}}</a></sc-if></p>
+<sc-if value="{{loadMsg}}"><p role="status" style="margin: 0 0 20px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{loadMsg}}</p></sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start">
+<sc-for list="{{questions}}" as="q" hint-placeholder-count="3">
+<article style="border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: var(--paper); min-width: 0">
+<span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{q.code}} · {{t.byAuthor}}</span>
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--heading)">{{q.title}}</h2>
+<p style="margin: 0; font-size: 16px">{{q.body}}</p>
+<div data-autoscroll="{{q.scrollKey}}" data-count="{{q.count}}" aria-label="{{t.threadLabel}}" style="height: 420px; overflow-y: auto; background: var(--surface); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{q.empty}}"><p style="margin: auto; color: var(--muted); text-align: center; font-size: 14px">{{t.emptyThread}}</p></sc-if>
+<sc-for list="{{q.msgs}}" as="m" hint-placeholder-count="0">
+<div style="{{m.rowStyle}}">
+<div style="{{m.bubbleStyle}}">
+<div style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px">
+<sc-if value="{{m.synthetic}}"><img src="{{m.photo}}" alt="" width="30" height="30" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: 0 0 auto"></sc-if>
+<span style="min-width: 0; font-size: 13px; line-height: 1.3"><strong style="color: var(--heading)">{{m.who}}</strong><sc-if value="{{m.synthetic}}"> <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--muted); color: var(--muted)">{{t.synthetic}}</span></sc-if><br><span style="color: var(--muted)">{{m.when}}</span></span>
 </div>
-<p role="status" style="margin: 0; font-size: 14px; color: var(--muted)">{{d.status}}</p>
-<sc-if value="{{d.notice}}"><p style="margin: 0; font-size: 14px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{d.notice}}</p></sc-if>
-<sc-if value="{{d.hasMsgs}}">
-<div aria-label="{{t.chatLabel}}" aria-live="polite" style="background: var(--surface); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto">
-<sc-for list="{{d.msgs}}" as="m" hint-placeholder-count="0">
-<div style="display: flex; gap: 10px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-left: 3px solid {{m.color}}; border-radius: 8px; padding: 10px 12px">
-<img src="{{m.photo}}" alt="" width="34" height="34" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: 0 0 auto">
-<div style="min-width: 0">
-<div style="font-size: 13px; font-weight: 700; color: var(--heading)">{{m.who}} <span style="font-weight: 400; color: var(--muted)">{{m.meta}}</span></div>
 <div class="{{m.textClass}}" style="white-space: pre-line; font-size: 15px">{{m.text}}</div>
+<sc-if value="{{m.canDelete}}"><button type="button" onClick="{{m.remove}}" style="margin-top: 6px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 4px; font: inherit; font-size: 13px; cursor: pointer">{{t.delete}}</button></sc-if>
 </div>
 </div>
 </sc-for>
 </div>
-</sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.yourComment}}
+<textarea rows="3" value="{{q.draft}}" onChange="{{q.onDraft}}" placeholder="{{t.commentPh}}" maxlength="2000" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; resize: vertical"></textarea>
+</label>
+<button type="button" onClick="{{q.post}}" disabled="{{q.posting}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.post}}</button>
+<div role="group" aria-label="{{t.askLabel}}" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; color: var(--muted)">{{t.askLabel}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{q.experts}}" as="e" hint-placeholder-count="3">
+<button type="button" onClick="{{e.pick}}" disabled="{{q.busy}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 4px; border-radius: 20px; border: 1px solid var(--green); background: var(--paper); color: var(--green); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer"><img src="{{e.photo}}" alt="" width="30" height="30" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: center 20%">{{e.name}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{q.notice}}"><p role="status" style="margin: 0; font-size: 14px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{q.notice}}<sc-if value="{{q.signIn}}"> <a href="account.html" style="display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; margin-left: 6px; border-radius: 4px; background: var(--green); color: var(--onGreen); text-decoration: none; font-weight: 600">{{t.signIn}}</a></sc-if></p></sc-if>
 </article>
 </sc-for>
 </div>
@@ -84,13 +93,32 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    var blank = function () { return { status: 'idle', msgs: [], conversationId: null, turn: 0, notice: '', gen: 0 }; };
-    this.state = Object.assign({ dark: null, lang: 'en' }, { debates: [blank(), blank(), blank()] });
+    this.state = Object.assign({ dark: null, lang: 'en' }, { msgs: [], loadState: 'loading', me: null,
+      drafts: { 1: '', 2: '', 3: '' }, busy: {}, posting: {}, notices: {}, signIns: {}, thinking: {} });
   }
   componentDidMount() {
-    // The backend bridge (js/tango-bridge.js) loads after the page: redraw when it knows who's signed in.
-    var self = this;
-    window.addEventListener('fah:tango-auth', function () { self.forceUpdate(); });
+    // The backend bridge (js/tango-bridge.js) loads after the page. The threads are public: they load for
+    // everyone, and refresh every 20 seconds while the page is visible, so two visitors see the same thread.
+    var self = this, started = false;
+    var start = function () {
+      var b = window.FAH && window.FAH.tango;
+      if (!b) return;
+      b.me().then(function (me) { self.setState({ me: me }); });
+      if (started) return;
+      started = true;
+      self.reload();
+      setInterval(function () { if (!document.hidden) self.reload(); }, 20000);
+    };
+    window.addEventListener('fah:tango-auth', function () { start(); self.forceUpdate(); });
+    start();
+    setTimeout(function () { if (!started) self.setState({ loadState: 'offline' }); }, 6000);
+  }
+  reload() {
+    var self = this, b = window.FAH && window.FAH.tango;
+    if (!b) return Promise.resolve();
+    return b.talkThreads().then(function (rows) {
+      self.setState(rows ? { msgs: rows, loadState: 'ok' } : { loadState: 'error' });
+    });
   }
   renderVals() {
     var dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
@@ -111,52 +139,52 @@ class Component extends DCLogic {
     };
 
     var copy = {
-      en: { site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Tool Kit', site5: 'Talk',
+      en: { site0: 'Intro', site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Toolkit', site5: 'Talk',
         eyebrow: 'Talk', h1: 'Talk about AI in education',
-        lede: 'Three questions for faculty. Read them, then let the three synthetic experts debate each one among themselves. The debate keeps going, turn after turn, until you pause or stop it.',
-        byAuthor: 'Posed by Vik Murty', start: 'Generate synthetic chat', restart: 'Start a new synthetic chat',
-        pause: 'Pause', resume: 'Resume', stop: 'Stop', chatLabel: 'Synthetic chat',
-        idle: 'Not started.', running: 'Debate running: a new turn every few seconds.', paused: 'Paused.', stopped: 'Stopped.',
-        turn: 'turn', turns: 'turns', thinking: 'is thinking\u2026', synthShort: 'synthetic',
-        aiNote: 'The experts are synthetic personas, not real people. Each one runs on a different Claude model and can be wrong. Every turn is one AI reply, counted in your daily limit; only one debate runs at a time.',
-        signedOutNote: 'Sign in to let the synthetic experts debate these questions with AI.', demoNote: 'In this design preview the synthetic chats are not connected to the AI.',
-        signIn: 'Sign in', autoPaused: 'Paused after {n} turns to save AI calls. Press Resume to keep going.',
-        otherPaused: 'Paused because another debate started.',
-        limitNote: 'You reached today\u2019s limit of AI replies, so the debate stopped. Come back tomorrow.',
-        budgetNote: 'This month\u2019s AI budget is used up, so the debate stopped.', aiOffNote: 'AI replies are switched off right now.',
-        aiErrorNote: 'The AI could not answer just now. Press Resume to try again.',
-        footer: 'Synthetic chats are saved in your conversation history.' },
-      es: { site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro',
+        lede: 'An open forum for faculty. Everyone sees the same three threads. Add your own comment, or ask one of the synthetic experts to join in.',
+        byAuthor: 'Posed by Vik Murty', threadLabel: 'Thread', emptyThread: 'No messages yet. Start the thread.',
+        yourComment: 'Your comment', commentPh: 'Share your view, an example from your class or a question…', post: 'Post comment',
+        askLabel: 'Ask a synthetic expert to add one message:', synthetic: 'Synthetic persona', delete: 'Delete', you: 'you',
+        thinking: 'is thinking\u2026', signIn: 'Sign in',
+        aiNote: 'The threads are public. Messages show the author\u2019s name, date and time. The synthetic experts are not real people: each runs on a different Claude model and can be wrong.',
+        signedOutNote: 'Anyone can read the threads. Sign in to post a comment or ask a synthetic expert to add one.',
+        demoNote: 'In this design preview the forum is not connected.',
+        needSignInPost: 'Sign in to post a comment.', needSignInAsk: 'Sign in to ask a synthetic expert.',
+        needText: 'Write your comment first.', postError: 'Your comment could not be posted. Try again.',
+        deleteError: 'The message could not be deleted.', confirmDelete: 'Delete this message?',
+        loading: 'Loading the forum\u2026', loadError: 'The forum could not be loaded right now. Try again in a moment.',
+        limitNote: 'You reached today\u2019s limit of synthetic messages. Come back tomorrow.',
+        budgetNote: 'This month\u2019s AI budget is used up.', aiOffNote: 'AI replies are switched off right now.',
+        aiErrorNote: 'The expert could not answer just now. Try again in a moment.',
+        footer: 'Talk is an open forum: everyone reads the same threads, and messages show the author\u2019s name, date and time.' },
+      es: { site0: 'Introducción', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro',
         eyebrow: 'Foro', h1: 'Conversemos sobre IA en educación',
-        lede: 'Tres preguntas para docentes. Léelas y deja que los tres expertos sintéticos debatan cada una entre ellos. El debate sigue, turno tras turno, hasta que lo pauses o lo detengas.',
-        byAuthor: 'Planteada por Vik Murty', start: 'Generar chat sintético', restart: 'Empezar un nuevo chat sintético',
-        pause: 'Pausar', resume: 'Reanudar', stop: 'Detener', chatLabel: 'Chat sintético',
-        idle: 'Sin empezar.', running: 'Debate en curso: un turno nuevo cada pocos segundos.', paused: 'En pausa.', stopped: 'Detenido.',
-        turn: 'turno', turns: 'turnos', thinking: 'está pensando\u2026', synthShort: 'sintética',
-        aiNote: 'Los expertos son personas sintéticas, no reales. Cada uno funciona con un modelo distinto de Claude y puede equivocarse. Cada turno es una respuesta de IA que cuenta para tu límite diario; corre un solo debate a la vez.',
-        signedOutNote: 'Inicia sesión para que los expertos sintéticos debatan estas preguntas con IA.', demoNote: 'En esta vista de diseño los chats sintéticos no están conectados a la IA.',
-        signIn: 'Iniciar sesión', autoPaused: 'En pausa después de {n} turnos para ahorrar llamadas a la IA. Presiona Reanudar para seguir.',
-        otherPaused: 'En pausa porque empezó otro debate.',
-        limitNote: 'Llegaste al límite de respuestas con IA de hoy, así que el debate se detuvo. Vuelve mañana.',
-        budgetNote: 'Se usó el presupuesto de IA de este mes, así que el debate se detuvo.', aiOffNote: 'Las respuestas con IA están apagadas en este momento.',
-        aiErrorNote: 'La IA no pudo responder ahora. Presiona Reanudar para intentarlo de nuevo.',
-        footer: 'Los chats sintéticos quedan guardados en tu historial de conversaciones.' }
+        lede: 'Un foro abierto para docentes. Todos ven los mismos tres hilos. Agrega tu comentario o pide a uno de los expertos sintéticos que participe.',
+        byAuthor: 'Planteada por Vik Murty', threadLabel: 'Hilo', emptyThread: 'Aún no hay mensajes. Empieza el hilo.',
+        yourComment: 'Tu comentario', commentPh: 'Comparte tu opinión, un ejemplo de tu clase o una pregunta…', post: 'Publicar comentario',
+        askLabel: 'Pide a un experto sintético que agregue un mensaje:', synthetic: 'Persona sintética', delete: 'Borrar', you: 'tú',
+        thinking: 'está pensando\u2026', signIn: 'Iniciar sesión',
+        aiNote: 'Los hilos son públicos. Cada mensaje muestra el nombre del autor, la fecha y la hora. Los expertos sintéticos no son personas reales: cada uno funciona con un modelo distinto de Claude y puede equivocarse.',
+        signedOutNote: 'Cualquiera puede leer los hilos. Inicia sesión para publicar un comentario o pedir a un experto sintético que agregue uno.',
+        demoNote: 'En esta vista de diseño el foro no está conectado.',
+        needSignInPost: 'Inicia sesión para publicar un comentario.', needSignInAsk: 'Inicia sesión para pedir un mensaje a un experto sintético.',
+        needText: 'Primero escribe tu comentario.', postError: 'No se pudo publicar tu comentario. Inténtalo de nuevo.',
+        deleteError: 'No se pudo borrar el mensaje.', confirmDelete: '¿Borrar este mensaje?',
+        loading: 'Cargando el foro\u2026', loadError: 'No se pudo cargar el foro en este momento. Inténtalo de nuevo en un rato.',
+        limitNote: 'Llegaste al límite de mensajes sintéticos de hoy. Vuelve mañana.',
+        budgetNote: 'Se usó el presupuesto de IA de este mes.', aiOffNote: 'Las respuestas con IA están apagadas en este momento.',
+        aiErrorNote: 'El experto no pudo responder ahora. Inténtalo de nuevo en un momento.',
+        footer: 'El Foro es abierto: todos leen los mismos hilos, y cada mensaje muestra el nombre del autor, la fecha y la hora.' }
     };
     var T = copy[lang];
 
     var QUESTIONS = [
-      { en: { title: 'Quantitative Methods vs. \u201cDecisions with AI\u201d',
-              body: 'Given the development and capabilities of LQMs (large quantitative models), should a business school replace Quantitative Methods with \u201cDecisions with AI\u201d when models run the forecasting and optimization? How much hand-built modeling experience does a student need before they can adequately spot a flawed AI output?' },
-        es: { title: 'Métodos Cuantitativos vs. \u201cDecisiones con IA\u201d',
-              body: 'Dado el desarrollo y las capacidades de los LQM (grandes modelos cuantitativos), ¿debería una escuela de negocios reemplazar Métodos Cuantitativos por \u201cDecisiones con IA\u201d cuando los modelos se encargan del pronóstico y la optimización? ¿Cuánta experiencia construyendo modelos a mano necesita un estudiante antes de poder detectar bien un resultado de IA defectuoso?' } },
-      { en: { title: 'Classroom 2030: positive or negative?',
-              body: 'A first-year student aims her phone camera, using a large vision model (LVM), at a handwritten finance problem at midnight, and the university\u2019s AI tutor reads her work instantly. It can see her mistake, reason through the whole solution (with a highly capable LRM) and show every step. It could also just give a hint and let her find the error herself. Reasoning models, multimodal input and vision models make full step-by-step help possible for every student, at any hour. Considering the trade-off between speed and real learning, the fairness of limiting a tool students will use at work, and what changes between foundational and advanced courses, who should decide how much of that reasoning the tutor reveals: the instructor, the institution or the student?' },
-        es: { title: 'La sala de clases en 2030: ¿positivo o negativo?',
-              body: 'A medianoche, una estudiante de primer año apunta la cámara de su teléfono, que usa un gran modelo de visión (LVM), a un problema de finanzas escrito a mano, y el tutor de IA de la universidad lee su trabajo al instante. Puede ver su error, razonar toda la solución (con un LRM muy capaz) y mostrar cada paso. También podría darle solo una pista y dejar que ella encuentre el error. Los modelos de razonamiento, la entrada multimodal y los modelos de visión hacen posible una ayuda completa, paso a paso, para cada estudiante y a cualquier hora. Considerando el equilibrio entre rapidez y aprendizaje real, lo justo de limitar una herramienta que los estudiantes usarán en el trabajo, y lo que cambia entre cursos básicos y avanzados, ¿quién debería decidir cuánto de ese razonamiento revela el tutor: el profesor, la institución o la estudiante?' } },
-      { en: { title: 'What should a grade certify?',
-              body: 'In 2030, if agentic AI and LAMs (large action models) are so good that they can produce any written deliverable, what should a grade certify: the output, the process, or the judgment behind it?' },
-        es: { title: '¿Qué debería certificar una nota?',
-              body: 'En 2030, si la IA agéntica y los LAM (grandes modelos de acción) son tan buenos que pueden producir cualquier entregable escrito, ¿qué debería certificar una nota: el resultado, el proceso o el criterio detrás de él?' } }
+      { code: 'H1', en: { title: 'Assessment shifts from product to process', body: 'If a student\u2019s AI-assisted business plan is excellent, how do you know what they learned?' },
+        es: { title: 'La evaluación pasa del producto al proceso', body: 'Si el plan de negocios de un estudiante, hecho con ayuda de IA, es excelente, ¿cómo sabes qué aprendió?' } },
+      { code: 'H2', en: { title: 'Faculty capability, not tool access, decides learning gains', body: 'If your school bought every student the best AI tools tomorrow, would they learn more? What would have to change in your teaching first?' },
+        es: { title: 'La capacidad docente, no el acceso a herramientas, decide cuánto se aprende', body: 'Si tu escuela le comprara mañana a cada estudiante las mejores herramientas de IA, ¿aprenderían más? ¿Qué tendría que cambiar primero en tu forma de enseñar?' } },
+      { code: 'H3', en: { title: 'A degree keeps its value only where schools can verify human judgment', body: 'When agents can launch a venture and robots can build the prototype, what does an entrepreneurship degree certify?' },
+        es: { title: 'Un título conserva su valor solo donde la escuela puede verificar el criterio humano', body: 'Cuando los agentes puedan lanzar un emprendimiento y los robots construir el prototipo, ¿qué certifica un título en emprendimiento?' } }
     ];
     var EXPERTS = {
       dean: { name: 'Marisol Echeverría-Hale', color: 'var(--heading)', en: 'Dean', es: 'Decana' },
@@ -164,97 +192,87 @@ class Component extends DCLogic {
       practitioner: { name: 'Valentina Moreau', color: 'var(--green)', en: 'Practitioner', es: 'Practicante' }
     };
     var ORDER = ['dean', 'researcher', 'practitioner'];
-    var MODEL_LABELS = { 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5', 'claude-haiku-4-5-20251001': 'Claude Haiku 4.5' };
-    var AUTO_PAUSE_TURNS = 9; // three rounds, then the visitor decides whether to continue
-    var NOTICES = { daily_limit: T.limitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, signed_out: T.signedOutNote };
+    var NOTICES = { daily_limit: T.limitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, signed_out: T.needSignInAsk };
     var bridge = window.FAH && window.FAH.tango;
     var signedIn = Boolean(bridge && bridge.ready && bridge.signedIn);
-
-    var patch = function (i, fields) {
-      var list = self.state.debates.slice();
-      list[i] = Object.assign({}, list[i], fields);
-      self.setState({ debates: list });
+    var me = signedIn ? this.state.me : null;
+    var isAdmin = Boolean(me && (me.role === 'admin' || me.role === 'superadmin'));
+    var fmt = function (iso) {
+      return new Date(iso).toLocaleString(lang === 'es' ? 'es-CL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     };
-    // One turn: the next expert in the rotation "thinks" for 2-3 s and answers what was said before.
-    var step = function (i, gen) {
-      var d = self.state.debates[i];
-      if (d.status !== 'running' || d.gen !== gen) return;
-      var who = ORDER[d.turn % ORDER.length];
-      var key = Date.now() + who;
-      patch(i, { msgs: d.msgs.concat([{ key: key, from: who, thinking: true }]) });
+    var setFor = function (key, q, value) { var o = Object.assign({}, self.state[key]); o[q] = value; return o; };
+
+    var ask = function (q, who) {
+      if (self.state.busy[q]) return;
+      if (!bridge || !signedIn) { self.setState({ notices: setFor('notices', q, T.needSignInAsk), signIns: setFor('signIns', q, Boolean(bridge)) }); return; }
       var started = Date.now(), think = 2000 + Math.random() * 1000;
-      var q = QUESTIONS[i][self.state.lang];
-      bridge.send({ kind: 'debate', personas: [who], text: q.title + ': ' + q.body, lang: self.state.lang, conversationId: d.conversationId })
-        .then(function (res) {
-          setTimeout(function () {
-            var now = self.state.debates[i];
-            if (now.gen !== gen) return; // stopped or restarted meanwhile
-            var ok = res && res.status === 'ok' && res.replies && res.replies.length > 0;
-            var msgs = now.msgs.map(function (m) {
-              return m.key !== key ? m : (ok ? { key: key, from: who, text: res.replies[0].text, model: res.replies[0].model } : null);
-            }).filter(function (m) { return m; });
-            if (!ok) {
-              var hard = res && (res.reason === 'daily_limit' || res.reason === 'budget' || res.reason === 'ai_disabled' || res.reason === 'signed_out');
-              patch(i, { msgs: msgs, status: hard ? 'stopped' : 'paused', notice: NOTICES[res && res.reason] || T.aiErrorNote });
-              return;
-            }
-            var turn = now.turn + 1;
-            var pauseNow = turn % AUTO_PAUSE_TURNS === 0;
-            patch(i, { msgs: msgs, turn: turn, conversationId: res.conversation_id,
-              status: pauseNow || now.status !== 'running' ? (now.status === 'stopped' ? 'stopped' : 'paused') : 'running',
-              notice: pauseNow ? T.autoPaused.replace('{n}', String(turn)) : '' });
-            if (!pauseNow && self.state.debates[i].status === 'running') {
-              setTimeout(function () { step(i, gen); }, 900 + Math.random() * 900);
-            }
-          }, Math.max(0, think - (Date.now() - started)));
-        });
-    };
-    // Only one debate runs at a time: starting or resuming one pauses the others.
-    var withoutThinking = function (msgs) { return msgs.filter(function (m) { return !m.thinking; }); };
-    var run = function (i, fresh) {
-      if (!bridge || !signedIn) { patch(i, { notice: T.signedOutNote }); return; }
-      // A new generation makes any answer still on its way for that debate be ignored.
-      var list = self.state.debates.map(function (d, j) {
-        if (j !== i && d.status === 'running') {
-          return Object.assign({}, d, { status: 'paused', notice: T.otherPaused, gen: d.gen + 1, msgs: withoutThinking(d.msgs) });
-        }
-        return d;
+      self.setState({ busy: setFor('busy', q, true), thinking: setFor('thinking', q, who), notices: setFor('notices', q, ''), signIns: setFor('signIns', q, false) });
+      bridge.forumTurn({ questionId: q, persona: who, lang: self.state.lang }).then(function (res) {
+        setTimeout(function () {
+          var ok = res && res.status === 'ok' && res.message;
+          var done = function () {
+            self.setState({ busy: setFor('busy', q, false), thinking: setFor('thinking', q, null),
+              notices: setFor('notices', q, ok ? '' : (NOTICES[res && res.reason] || T.aiErrorNote)),
+              signIns: setFor('signIns', q, Boolean(res && res.reason === 'signed_out')) });
+          };
+          if (ok) self.reload().then(done); else done();
+        }, Math.max(0, think - (Date.now() - started)));
       });
-      var d = list[i], gen = d.gen + 1;
-      list[i] = fresh
-        ? { status: 'running', msgs: [], conversationId: null, turn: 0, notice: '', gen: gen }
-        : Object.assign({}, d, { status: 'running', notice: '', gen: gen, msgs: withoutThinking(d.msgs) });
-      self.setState({ debates: list });
-      step(i, gen);
     };
-    // Pause or stop: a turn already on its way is still shown, but no new turn starts.
-    var halt = function (i, status) { patch(i, { status: status, notice: '' }); };
+    var post = function (q) {
+      var text = (self.state.drafts[q] || '').trim();
+      if (!bridge || !signedIn) { self.setState({ notices: setFor('notices', q, T.needSignInPost), signIns: setFor('signIns', q, Boolean(bridge)) }); return; }
+      if (!text) { self.setState({ notices: setFor('notices', q, T.needText), signIns: setFor('signIns', q, false) }); return; }
+      self.setState({ posting: setFor('posting', q, true), notices: setFor('notices', q, '') });
+      bridge.postComment(q, text).then(function (ok) {
+        var after = function () {
+          self.setState({ posting: setFor('posting', q, false), drafts: ok ? setFor('drafts', q, '') : self.state.drafts,
+            notices: setFor('notices', q, ok ? '' : T.postError) });
+        };
+        if (ok) self.reload().then(after); else after();
+      });
+    };
+    var remove = function (q, id) {
+      if (typeof confirm === 'function' && !confirm(T.confirmDelete)) return;
+      bridge.deleteMessage(id).then(function (ok) {
+        if (ok) self.reload(); else self.setState({ notices: setFor('notices', q, T.deleteError) });
+      });
+    };
 
-    var debates = QUESTIONS.map(function (q, i) {
-      var d = self.state.debates[i], L = q[lang];
-      var running = d.status === 'running';
-      return {
-        num: String(i + 1), title: L.title, body: L.body, notice: d.notice,
-        status: T[d.status] + (d.turn ? ' · ' + d.turn + ' ' + (d.turn === 1 ? T.turn : T.turns) : ''),
-        canStart: d.status === 'idle' || d.status === 'stopped', startLabel: d.status === 'stopped' ? T.restart : T.start,
-        canPause: running, canResume: d.status === 'paused', canStop: running || d.status === 'paused',
-        hasMsgs: d.msgs.length > 0,
-        msgs: d.msgs.map(function (m) {
-          var E = EXPERTS[m.from];
-          return { photo: 'images/persona-' + m.from + '.jpg', color: E.color,
-            who: E.name + ' · ' + E[lang] + ' (' + T.synthShort + ')',
-            meta: m.thinking ? '' : '· ' + (MODEL_LABELS[m.model] || m.model || ''),
-            text: m.thinking ? E.name.split(' ')[0] + ' ' + T.thinking : m.text, textClass: m.thinking ? 'pf-thinking' : '' };
-        }),
-        start: function () { run(i, true); },
-        resume: function () { run(i, false); },
-        pause: function () { halt(i, 'paused'); },
-        stop: function () { halt(i, 'stopped'); }
-      };
+    var questions = QUESTIONS.map(function (qd, i) {
+      var q = i + 1, L = qd[lang];
+      var rows = self.state.msgs.filter(function (m) { return m.question_id === q; });
+      var msgs = rows.map(function (m) {
+        var synthetic = m.sender !== 'person', E = EXPERTS[m.sender], mine = me && m.user_id === me.id;
+        return { synthetic: synthetic, photo: synthetic ? 'images/persona-' + m.sender + '.jpg' : '',
+          who: synthetic ? E.name + ' · ' + E[lang] : m.author_name + (mine ? ' (' + T.you + ')' : ''),
+          when: fmt(m.created_at), text: m.content, textClass: '',
+          canDelete: Boolean(me && ((!synthetic && mine) || isAdmin)),
+          remove: function () { remove(q, m.id); },
+          rowStyle: 'display: flex; justify-content: ' + (synthetic ? 'flex-start' : 'flex-end'),
+          bubbleStyle: 'max-width: 88%; padding: 10px 12px; border-radius: 10px; ' + (synthetic
+            ? 'background: var(--paper); border: 1px solid var(--line); border-left: 4px solid ' + E.color
+            : 'background: var(--paper); border: 1px solid var(--gold); border-right: 4px solid var(--gold)') };
+      });
+      var thinker = self.state.thinking[q];
+      if (thinker) {
+        var E = EXPERTS[thinker];
+        msgs.push({ synthetic: true, photo: 'images/persona-' + thinker + '.jpg', who: E.name + ' · ' + E[lang], when: '',
+          text: E.name.split(' ')[0] + ' ' + T.thinking, textClass: 'pf-thinking', canDelete: false, remove: function () {},
+          rowStyle: 'display: flex; justify-content: flex-start',
+          bubbleStyle: 'max-width: 88%; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid ' + E.color });
+      }
+      return { code: qd.code, title: L.title, body: L.body, msgs: msgs, empty: msgs.length === 0,
+        scrollKey: 'talk-' + q, count: String(msgs.length) + (thinker ? 't' : ''),
+        draft: self.state.drafts[q], onDraft: function (e) { self.setState({ drafts: setFor('drafts', q, e.target.value) }); },
+        post: function () { post(q); }, posting: Boolean(self.state.posting[q]),
+        busy: Boolean(self.state.busy[q]), notice: self.state.notices[q] || '', signIn: Boolean(self.state.signIns[q]),
+        experts: ORDER.map(function (k) { return { name: EXPERTS[k].name, photo: 'images/persona-' + k + '.jpg', pick: function () { ask(q, k); } }; }) };
     });
 
     var note = !bridge ? T.demoNote : signedIn ? T.aiNote : T.signedOutNote;
-    return Object.assign(common, { t: T }, { debates: debates, note: note,
+    var loadMsg = this.state.loadState === 'loading' ? T.loading : this.state.loadState === 'error' ? T.loadError : '';
+    return Object.assign(common, { t: T }, { questions: questions, note: note, loadMsg: loadMsg,
       signedOut: Boolean(bridge && bridge.ready) && !signedIn });
   }
 }

@@ -16,6 +16,8 @@
 //   meeting  the three experts answer one after another, each reading what the others just said.
 //   vision   one expert comments on a vision written on the Time Machine page.
 //   debate   one expert takes the next turn of a debate among the experts (the page asks for turn after turn).
+//   forum    Talk: one expert adds one message to a question's public thread (body: question_id, personas: [one]).
+//   forum_auto  same, for the continuous mode in Admin. Only admins and superadmins (checked here, not in the page).
 //
 // Checks, in order: signed-in user, valid input, AI switched on, daily limit (AI replies), monthly budget.
 // Every message is saved with model, tokens and cost. When the AI can't be used the answer is
@@ -25,10 +27,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { PERSONAS_CONFIG } from '../_shared/personas.ts';
 
 type PersonaId = 'dean' | 'researcher' | 'practitioner';
-type Kind = 'chat' | 'meeting' | 'vision' | 'debate';
+type Kind = 'chat' | 'meeting' | 'vision' | 'debate' | 'forum' | 'forum_auto';
 
 const PERSONA_IDS: PersonaId[] = ['dean', 'researcher', 'practitioner'];
-const KINDS: Kind[] = ['chat', 'meeting', 'vision', 'debate'];
+const KINDS: Kind[] = ['chat', 'meeting', 'vision', 'debate', 'forum', 'forum_auto'];
+const FORUM_KINDS: Kind[] = ['forum', 'forum_auto'];
 const MAX_TEXT = 1500;
 const HISTORY_MESSAGES = 12;
 // Room for the model's own thinking plus a 2-4 sentence reply. With 400, Haiku 5.5 sometimes spent the whole
@@ -66,6 +69,7 @@ interface Input {
   lang: 'en' | 'es';
   year: string | null;
   conversation_id: string | null;
+  question_id: number | null;
 }
 
 /** Validates the request body. Returns null when it's not acceptable. */
@@ -79,7 +83,13 @@ function parseInput(raw: unknown): Input | null {
   if (asked.length === 0 || asked.some((p) => !PERSONA_IDS.includes(p as PersonaId))) return null;
   let personas = PERSONA_IDS.filter((p) => asked.includes(p));
   if (kind === 'meeting') personas = [...PERSONA_IDS];
-  if ((kind === 'vision' || kind === 'debate') && personas.length !== 1) return null;
+  if ((kind === 'vision' || kind === 'debate' || FORUM_KINDS.includes(kind)) && personas.length !== 1) return null;
+  let question_id: number | null = null;
+  if (FORUM_KINDS.includes(kind)) {
+    question_id = Number(b.question_id);
+    if (!Number.isInteger(question_id) || question_id < 1 || question_id > PERSONAS_CONFIG.forum.length) return null;
+    b.text = PERSONAS_CONFIG.forum[question_id - 1];  // the question comes from the server's copy, not the page
+  }
 
   const mode = b.mode === 'converse' ? 'converse' : 'spar';
   if ((kind === 'chat' || kind === 'meeting') && b.mode !== 'spar' && b.mode !== 'converse') return null;
@@ -97,11 +107,12 @@ function parseInput(raw: unknown): Input | null {
     if (typeof b.conversation_id !== 'string' || !UUID.test(b.conversation_id)) return null;
     conversation_id = b.conversation_id;
   }
-  return { kind, personas, mode, text, lang, year, conversation_id };
+  return { kind, personas, mode, text, lang, year, conversation_id, question_id };
 }
 
 /** Value stored in the "mode" column: the stance for chats and meetings, the kind otherwise. */
 const storedMode = (input: Input) => (input.kind === 'vision' || input.kind === 'debate' ? input.kind : input.mode);
+const speakerOf = (m: { sender: string; author_name?: string }) => (m.sender === 'person' ? (m.author_name || 'Participant') : speakerName(m.sender));
 
 const speakerName = (sender: string) =>
   sender === 'user' ? 'Visitor' : PERSONAS_CONFIG.personas[sender as PersonaId]?.name ?? sender;
@@ -125,7 +136,11 @@ function buildPrompt(id: PersonaId, input: Input, transcript: string): { system:
   let modeText: string;
   let content: string;
 
-  if (input.kind === 'vision') {
+  if (FORUM_KINDS.includes(input.kind)) {
+    modeText = M.forum.replace('{question}', input.text).replace('{others}', others.join(' and '));
+    content = (transcript ? `${history}It is your turn in the thread.` : 'The thread is empty: open it with your position.') +
+      ` Write in the language of the latest message (${language} if there is none). Reply only as ${p.name}.`;
+  } else if (input.kind === 'vision') {
     modeText = M.vision.replace('{year}', input.year ?? '');
     content = `The visitor's vision for ${input.year} (reply in ${language}):\n"""${input.text}"""\n\nReply only as ${p.name}.`;
   } else if (input.kind === 'debate') {
@@ -191,6 +206,49 @@ Deno.serve(async (req) => {
   // 3. Switches and limits
   const { data: settings, error: settingsError } = await db.from('app_settings').select('*').single();
   if (settingsError || !settings) return json({ status: 'error', reason: 'settings' }, 500, origin);
+
+  // Talk forum: its own permissions, limits and table.
+  if (FORUM_KINDS.includes(input.kind)) {
+    if (input.kind === 'forum_auto') {
+      const { data: profile } = await db.from('profiles').select('role').eq('id', userId).maybeSingle();
+      if (!profile || (profile.role !== 'admin' && profile.role !== 'superadmin')) {
+        return json({ status: 'error', reason: 'forbidden' }, 403, origin);
+      }
+    }
+    if (!settings.ai_enabled || !anthropicKey) return json({ status: 'fallback', reason: 'ai_disabled' }, 200, origin);
+    const { data: tq } = await db.rpc('talk_quota', { p_user: userId }).single();
+    if (!tq) return json({ status: 'error', reason: 'quota' }, 500, origin);
+    if (input.kind === 'forum' && tq.turns_today >= settings.talk_turns_daily_limit) {
+      return json({ status: 'fallback', reason: 'daily_limit', limit: settings.talk_turns_daily_limit }, 200, origin);
+    }
+    if (Number(tq.spent_this_month) >= Number(settings.monthly_budget_usd)) {
+      return json({ status: 'fallback', reason: 'budget' }, 200, origin);
+    }
+    const { data: recent } = await db.from('talk_messages')
+      .select('sender, author_name, content').eq('question_id', input.question_id)
+      .order('created_at', { ascending: false }).limit(HISTORY_MESSAGES);
+    const thread = (recent ?? []).reverse().map((m) => `[${speakerOf(m)}]: ${m.content}`).join('\n');
+    const id = input.personas[0];
+    let reply: Reply;
+    try { reply = await askExpert(anthropicKey, id, input, thread); } catch (e) {
+      console.error(String(e));
+      return json({ status: 'fallback', reason: BILLING_ERROR.test(String(e)) ? 'budget' : 'ai_error' }, 200, origin);
+    }
+    const { data: saved, error: saveError } = await db.from('talk_messages').insert({
+      question_id: input.question_id, sender: id, user_id: null, requested_by: userId,
+      author_name: PERSONAS_CONFIG.personas[id].name, content: reply.text, model: reply.model,
+      input_tokens: reply.input_tokens, output_tokens: reply.output_tokens, cost_usd: reply.cost_usd,
+    }).select('id, question_id, sender, author_name, content, model, created_at').single();
+    if (saveError || !saved) {
+      console.error('save talk', saveError?.message);
+      return json({ status: 'error', reason: 'save' }, 500, origin);
+    }
+    return json({
+      status: 'ok', message: saved,
+      remaining: input.kind === 'forum' ? Math.max(0, settings.talk_turns_daily_limit - tq.turns_today - 1) : null,
+    }, 200, origin);
+  }
+
   if (!settings.ai_enabled || !anthropicKey) return json({ status: 'fallback', reason: 'ai_disabled' }, 200, origin);
 
   const { data: quota, error: quotaError } = await db.rpc('tango_quota', { p_user: userId }).single();
