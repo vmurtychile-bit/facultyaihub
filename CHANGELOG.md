@@ -4,7 +4,9 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
-Changes requested by Vik on 14 Dec 2026 (round 1).
+## [0.5.0] - 2026-12-14
+
+Changes requested by Vik on 14 Dec 2026 (round 1), and his new welcome video.
 
 ### Added
 - Intro page (`index.html`): the welcome video and introduction, now the home page. Vik's new welcome video (3:40) with a new poster replaces the provisional one; the text says "a short welcome". Old links `/#picture` and `/#latest` go to the Time Machine.
