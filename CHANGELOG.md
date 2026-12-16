@@ -4,6 +4,8 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
 Round 2 of Vik's changes (15 Dec 2026): what broke before his class.
 
 ### Fixed
