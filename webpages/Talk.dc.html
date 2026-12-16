@@ -260,7 +260,7 @@ class Component extends DCLogic {
     var post = function (q) {
       var text = (self.state.drafts[q] || '').trim();
       if (!bridge) { self.setState({ notices: setFor('notices', q, T.needSignInPost) }); return; }
-      if (!text) { self.setState({ notices: setFor('notices', q, T.needText), signIns: setFor('signIns', q, false) }); return; }
+      if (!text) { self.setState({ notices: setFor('notices', q, signedIn ? T.needText : T.needSignInPost), signIns: setFor('signIns', q, !signedIn) }); return; }
       self.setState({ posting: setFor('posting', q, true), notices: setFor('notices', q, '') });
       bridge.postComment(q, text).then(function (result) {
         var ok = result === 'ok', out = result === 'signed_out';
