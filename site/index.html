@@ -71,8 +71,25 @@ body{margin:0}
 </div>
 </section>
 
-<footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
-<span>facultyaihub.com · Preferred Futures · Vik Murty</span>
+<footer style="border-top: 1px solid var(--gold); padding: 40px 40px 32px; font-size: 14px; color: var(--muted)">
+<!-- AI Disclosure: text from Vik's "AI Disclosure.pdf" (Dec 2026). English verbatim; Spanish is a translation. -->
+<section id="ai-disclosure" aria-labelledby="ai-disclosure-h" style="max-width: 860px; margin: 0 auto 28px; line-height: 1.6">
+<h2 id="ai-disclosure-h" style="margin: 0 0 10px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 20px; color: var(--heading)">{{d.title}}</h2>
+<p style="margin: 0 0 14px">{{d.intro}}</p>
+<h3 style="margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink)">{{d.builtH}}</h3>
+<sc-for list="{{d.items}}" as="i" hint-placeholder-count="4">
+<p style="margin: 0 0 10px"><strong style="color: var(--ink)">{{i.h}}</strong> {{i.text}}</p>
+</sc-for>
+<p style="margin: 14px 0 14px"><strong style="color: var(--ink)">{{d.limitsH}}</strong> {{d.limits}}</p>
+<div style="font-style: italic">
+<p style="margin: 0 0 4px">{{d.tools}}</p>
+<sc-for list="{{d.refs}}" as="r" hint-placeholder-count="4">
+<p style="margin: 0 0 4px">{{r.text}} <a href="{{r.url}}" target="_blank" rel="noopener noreferrer">{{r.url}}</a></p>
+</sc-for>
+<p style="margin: 8px 0 0">{{d.updated}}</p>
+</div>
+</section>
+<div style="border-top: 1px solid var(--line); padding-top: 16px; text-align: center">facultyaihub.com · Preferred Futures · Vik Murty</div>
 </footer>
 
 </div>
@@ -91,12 +108,46 @@ class Component extends DCLogic {
       en: { site0: 'Intro', site0: 'Intro', site1: 'Time Machine', site2: 'Tango', site3: 'Teaching Studio', site4: 'Toolkit', site5: 'Talk', eyebrow: 'Preferred Futures · For entrepreneurship and innovation faculty', h1: 'Teaching in the age of AI assistants', introLabel: 'Introduction', introLede: 'Preferred Futures asks how professors of entrepreneurship and innovation will teach with AI. Travel to 2030, picture it, and test your vision with three synthetic experts.', introCta: 'Picture the future', videoH: 'Welcome to facultyaihub', videoFallback: 'Your browser can\u2019t play this video. Download it.', videoNote: 'Start here: a short welcome and why this future is worth debating.' },
       es: { site0: 'Introducción', site0: 'Introducción', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro', eyebrow: 'Futuros Preferidos · Para docentes de emprendimiento e innovación', h1: 'Enseñar en la era de los asistentes de IA', introLabel: 'Introducción', introLede: 'Futuros Preferidos se pregunta cómo enseñarán con IA los profesores de emprendimiento e innovación. Viaja a 2030, imagínalo y pon a prueba tu visión con tres expertos sintéticos.', introCta: 'Imagina el futuro', videoH: 'Bienvenido a facultyaihub', videoFallback: 'Tu navegador no puede reproducir este video. Descárgalo.', videoNote: 'Comienza aquí: una breve bienvenida y por qué vale la pena debatir este futuro.' }
     };
+    // AI Disclosure (footer), from Vik's "AI Disclosure.pdf".
+    var REFS = [
+        { text: 'Anthropic. (2026). Claude Models [Various Large language models].', url: 'https://claude.ai/' },
+        { text: 'OpenAI. (2026). ChatGPT [Various Large language models].', url: 'https://chatgpt.com/' },
+        { text: 'Perplexity AI. (2026). Perplexity [Large language models].', url: 'https://www.perplexity.ai/' },
+        { text: 'Mistral AI. (2026). Le Chat [Large language model].', url: 'https://chat.mistral.ai/' }
+      ];
+    var DISC = {
+      en: { title: 'AI Disclosure',
+        intro: 'This site was designed and written by Vik Murty with substantial help from AI. I take responsibility for its content, its conclusions, and any errors in it.',
+        builtH: 'What AI built or helped build',
+        items: [
+          { h: 'Site design and code.', text: 'Claude (Anthropic) helped draft the visual design (typography, color system, light and dark modes) and the bilingual Spanish & English site. [AI helped in page code, GitHub/Vercel setup, and any features that use the Anthropic API on the live site.]' },
+          { h: 'Persona development.', text: 'Claude drafted the synthetic learner personas from templates and source material I supplied. These include a dean, an associate professor of innovation and entrepreneurship, and a practitioner-teacher. All three are fictional. Their MBTI types are used as style guides, not validated assessments.' },
+          { h: 'Synthetic respondent feedback.', text: 'Claude generated the responses labeled \u201csynthetic,\u201d which give each persona\u2019s strongest objections to the key assumptions. They are not the views of real people. They do not count toward the five real learner responses on this site.' },
+          { h: 'Research and drafting support.', text: 'Claude helped organize background research, including survey statistics from the AACSB 2026\u201327 Deans Survey, which I checked against the report. It also helped draft and edit text, including the assumptions and their 3- and 5-year tests. The future narrative and the key assumptions are mine, with AI editing and formatting for the personas.' }
+        ],
+        limitsH: 'Limits and cautions:',
+        limits: 'Persona details are illustrative. No persona is a real person, and none speaks for any real author or institution. Published material was used as background only. AI can make mistakes and can sound more confident than the evidence allows. I reviewed the content, but errors may remain. Please tell me if you find one.',
+        tools: 'Tools: Various Claude models (Anthropic). Mistral.', updated: 'Last updated December 2026.' },
+      es: { title: 'Declaración de uso de IA',
+        intro: 'Este sitio fue diseñado y escrito por Vik Murty con ayuda sustancial de IA. Me hago responsable de su contenido, sus conclusiones y cualquier error que contenga.',
+        builtH: 'Lo que la IA construyó o ayudó a construir',
+        items: [
+          { h: 'Diseño y código del sitio.', text: 'Claude (Anthropic) ayudó a preparar el diseño visual (tipografía, sistema de colores, modos claro y oscuro) y el sitio bilingüe en español e inglés. [La IA ayudó con el código de las páginas, la configuración de GitHub/Vercel y las funciones del sitio que usan la API de Anthropic.]' },
+          { h: 'Desarrollo de las personas.', text: 'Claude redactó las personas sintéticas a partir de plantillas y material de base que yo entregué. Son una decana, un profesor asociado de innovación y emprendimiento, y una profesora practicante. Las tres son ficticias. Sus tipos MBTI se usan como guía de estilo, no como evaluaciones validadas.' },
+          { h: 'Respuestas de participantes sintéticos.', text: 'Claude generó las respuestas marcadas como \u201csintéticas\u201d, que presentan las objeciones más fuertes de cada persona a los supuestos clave. No son opiniones de personas reales y no cuentan entre las cinco respuestas de participantes reales de este sitio.' },
+          { h: 'Apoyo en investigación y redacción.', text: 'Claude ayudó a organizar la investigación de base, incluidas las estadísticas de la encuesta de decanos AACSB 2026\u201327, que verifiqué con el informe. También ayudó a redactar y editar textos, incluidos los supuestos y sus pruebas a 3 y 5 años. La narrativa del futuro y los supuestos clave son míos, con edición y formato de IA para las personas.' }
+        ],
+        limitsH: 'Límites y advertencias:',
+        limits: 'Los detalles de las personas son ilustrativos. Ninguna persona es real, y ninguna habla por un autor o institución real. El material publicado se usó solo como referencia. La IA puede equivocarse y sonar más segura de lo que la evidencia permite. Revisé el contenido, pero pueden quedar errores. Por favor, avísame si encuentras alguno.',
+        tools: 'Herramientas: varios modelos de Claude (Anthropic). Mistral.', updated: 'Última actualización: diciembre de 2026.' }
+    };
     var pill = function (on) {
       return 'min-height: 36px; padding: 0 12px; border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
         (on ? 'background: var(--gold); color: #12161D' : 'background: transparent; color: var(--hdrFg)');
     };
     return {
       t: copy[lang],
+      d: Object.assign({ refs: REFS }, DISC[lang]),
       themeClass: dark ? 'dark' : '',
       themeLabel: dark ? (lang === 'es' ? 'Modo claro' : 'Light mode') : (lang === 'es' ? 'Modo oscuro' : 'Dark mode'),
       toggleTheme: function () { self.setState({ dark: !dark }); },
