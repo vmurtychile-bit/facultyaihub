@@ -30,13 +30,13 @@
     <div class="fah-tabs" role="tablist">
       <button type="button" role="tab" data-tab="signin" data-t="tabSignIn"></button>
       <button type="button" role="tab" data-tab="signup" data-t="tabSignUp"></button>
-      <button type="button" role="tab" data-tab="reset" data-t="tabReset"></button>
     </div>
 
     <form id="form-signin" class="fah-form" data-panel="signin">
       <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
       <label><span data-t="password"></span><input name="password" type="password" autocomplete="current-password" required></label>
       <button class="fah-btn" type="submit" data-t="signIn"></button>
+      <a href="#forgot" id="forgot-link" class="fah-link" data-t="forgotLink"></a>
     </form>
 
     <p id="signup-closed" data-t="signupClosed" hidden></p>
@@ -51,8 +51,10 @@
     </form>
 
     <form id="form-reset" class="fah-form" data-panel="reset" hidden>
+      <p class="fah-hint" data-t="resetHint" style="margin:0"></p>
       <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
       <button class="fah-btn" type="submit" data-t="sendReset"></button>
+      <a href="#signin" id="back-to-signin" class="fah-link" data-t="backToSignIn"></a>
     </form>
 
     <p class="fah-msg" role="status" aria-live="polite"></p>
@@ -76,14 +78,6 @@
     <form id="form-profile" class="fah-form">
       <label><span data-t="name"></span><input name="name" type="text" maxlength="80" required></label>
       <button class="fah-btn" type="submit" data-t="saveName"></button>
-    </form>
-    <h2 data-t="changePassword"></h2>
-    <form id="form-change-password" class="fah-form">
-      <label><span data-t="newPassword"></span>
-        <input name="password" type="password" autocomplete="new-password" minlength="8" required>
-        <span class="fah-hint" data-t="passwordHint"></span>
-      </label>
-      <button class="fah-btn" type="submit" data-t="savePassword"></button>
     </form>
     <p style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px">
       <a class="fah-btn secondary" href="history.html" data-t="history" style="display:inline-flex;align-items:center;text-decoration:none"></a>

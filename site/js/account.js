@@ -9,7 +9,9 @@ const DICT = {
   en: {
     pageTitle: 'Account · facultyaihub.com',
     title: 'Your account', lede: 'Sign in to talk with the Tango experts using AI and to create images of the future.',
-    tabSignIn: 'Sign in', tabSignUp: 'Create account', tabReset: 'Forgot password',
+    tabSignIn: 'Sign in', tabSignUp: 'Create account',
+    forgotLink: 'Forgot password?', backToSignIn: 'Back to sign in',
+    resetHint: 'Write your account\u2019s email and we will send you a link to choose a new password.',
     email: 'Email', password: 'Password', name: 'Name shown on the site', newPassword: 'New password',
     passwordHint: 'At least 8 characters, with letters and numbers.',
     signIn: 'Sign in', signUp: 'Create account', sendReset: 'Send reset link', savePassword: 'Save password',
@@ -28,7 +30,9 @@ const DICT = {
   es: {
     pageTitle: 'Cuenta · facultyaihub.com',
     title: 'Tu cuenta', lede: 'Inicia sesión para conversar con los expertos de Tango usando IA y crear imágenes del futuro.',
-    tabSignIn: 'Iniciar sesión', tabSignUp: 'Crear cuenta', tabReset: 'Olvidé mi contraseña',
+    tabSignIn: 'Iniciar sesión', tabSignUp: 'Crear cuenta',
+    forgotLink: '¿Olvidaste tu contraseña?', backToSignIn: 'Volver a iniciar sesión',
+    resetHint: 'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.',
     email: 'Correo', password: 'Contraseña', name: 'Nombre que se muestra en el sitio', newPassword: 'Nueva contraseña',
     passwordHint: 'Al menos 8 caracteres, con letras y números.',
     signIn: 'Iniciar sesión', signUp: 'Crear cuenta', sendReset: 'Enviar enlace', savePassword: 'Guardar contraseña',
@@ -69,13 +73,24 @@ function friendly(error) {
 
 // Tabs for the signed-out card
 function selectTab(name) {
-  sections.out.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  // "Forgot password" is a link under the sign-in form, not a tab: while it's open, "Sign in" stays highlighted.
+  const tab = name === 'reset' ? 'signin' : name;
+  sections.out.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   sections.out.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
   if (name === 'signup' && !SIGNUP_OPEN) document.getElementById('form-signup').hidden = true;
   document.getElementById('signup-closed').hidden = !(name === 'signup' && !SIGNUP_OPEN);
   showMessage(sections.out, '');
 }
 sections.out.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+document.getElementById('forgot-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  const typed = document.querySelector('#form-signin [name="email"]').value;
+  selectTab('reset');
+  const field = document.querySelector('#form-reset [name="email"]');
+  if (typed && !field.value) field.value = typed;
+  field.focus();
+});
+document.getElementById('back-to-signin').addEventListener('click', (e) => { e.preventDefault(); selectTab('signin'); });
 
 const roleLabel = (role) => t(role === 'superadmin' ? 'roleSuperadmin' : role === 'admin' ? 'roleAdmin' : 'roleUser');
 let currentRole = null;
@@ -173,10 +188,6 @@ document.getElementById('form-new-password').addEventListener('submit', async (e
     recovering = false;
     setTimeout(render, 1500);
   }
-});
-document.getElementById('form-change-password').addEventListener('submit', (e) => {
-  e.preventDefault();
-  savePassword(e.currentTarget, sections.in);
 });
 
 // Profile name
