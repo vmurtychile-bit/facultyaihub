@@ -48,7 +48,7 @@ body{margin:0}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start">
 <sc-for list="{{questions}}" as="q" hint-placeholder-count="3">
 <article style="border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: var(--paper); min-width: 0">
-<span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{q.code}} · {{t.byAuthor}}</span>
+<span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green)">{{q.code}} · {{q.by}}</span>
 <h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--heading)">{{q.title}}</h2>
 <p style="margin: 0; font-size: 16px">{{q.body}}</p>
 <div data-autoscroll="{{q.scrollKey}}" data-count="{{q.count}}" aria-label="{{t.threadLabel}}" style="height: 420px; overflow-y: auto; background: var(--surface); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 10px">
@@ -82,6 +82,18 @@ body{margin:0}
 </article>
 </sc-for>
 </div>
+<section id="suggest" aria-labelledby="suggest-h" style="margin-top: 40px; max-width: 780px; border: 1px solid var(--line); border-radius: 8px; padding: 20px; background: var(--surface); display: flex; flex-direction: column; gap: 12px">
+<h2 id="suggest-h" style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 24px; color: var(--heading)">{{t.topicH}}</h2>
+<p style="margin: 0; font-size: 15px; color: var(--muted)">{{t.topicHint}}</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.topicTitleL}}
+<input type="text" value="{{topicTitle}}" onChange="{{onTopicTitle}}" placeholder="{{t.topicTitlePh}}" maxlength="160" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">{{t.topicBodyL}}
+<textarea rows="3" value="{{topicBody}}" onChange="{{onTopicBody}}" placeholder="{{t.topicBodyPh}}" maxlength="600" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; resize: vertical"></textarea>
+</label>
+<button type="button" onClick="{{suggest}}" disabled="{{topicBusy}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; background: var(--green); color: var(--onGreen); border: none; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer">{{t.topicSend}}</button>
+<sc-if value="{{topicNotice}}"><p role="status" style="margin: 0; font-size: 14px; color: var(--heading); border-left: 3px solid var(--gold); padding: 4px 10px">{{topicNotice}}<sc-if value="{{topicSignInLink}}"> <a href="account.html">{{t.signIn}}</a></sc-if></p></sc-if>
+</section>
 </main>
 <footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
 <span>facultyaihub.com · Preferred Futures · Vik Murty</span>
@@ -93,8 +105,9 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = Object.assign({ dark: null, lang: 'en' }, { msgs: [], loadState: 'loading', me: null,
-      drafts: { 1: '', 2: '', 3: '' }, busy: {}, posting: {}, notices: {}, signIns: {}, thinking: {} });
+    this.state = Object.assign({ dark: null, lang: 'en' }, { msgs: [], questions: null, loadState: 'loading', me: null,
+      drafts: {}, busy: {}, posting: {}, notices: {}, signIns: {}, thinking: {},
+      topicTitle: '', topicBody: '', topicBusy: false, topicNotice: '', topicOk: false });
   }
   componentDidMount() {
     // The backend bridge (js/tango-bridge.js) loads after the page. The threads are public: they load for
@@ -103,12 +116,13 @@ class Component extends DCLogic {
     var start = function () {
       var b = window.FAH && window.FAH.tango;
       if (!b) return;
-      b.me().then(function (me) { self.setState({ me: me }); });
+      if (b.ready) b.me().then(function (me) { self.setState({ me: me }); });
       if (started) return;
       started = true;
       self.reload();
       setInterval(function () { if (!document.hidden) self.reload(); }, 20000);
     };
+    window.addEventListener('fah:tango-load', function () { start(); self.forceUpdate(); });
     window.addEventListener('fah:tango-auth', function () { start(); self.forceUpdate(); });
     start();
     setTimeout(function () { if (!started) self.setState({ loadState: 'offline' }); }, 6000);
@@ -116,8 +130,10 @@ class Component extends DCLogic {
   reload() {
     var self = this, b = window.FAH && window.FAH.tango;
     if (!b) return Promise.resolve();
-    return b.talkThreads().then(function (rows) {
-      self.setState(rows ? { msgs: rows, loadState: 'ok' } : { loadState: 'error' });
+    return Promise.all([b.talkQuestions(), b.talkThreads()]).then(function (r) {
+      var patch = r[1] ? { msgs: r[1], loadState: 'ok' } : { loadState: 'error' };
+      if (r[0] && r[0].length) patch.questions = r[0];
+      self.setState(patch);
     });
   }
   renderVals() {
@@ -156,6 +172,14 @@ class Component extends DCLogic {
         limitNote: 'You reached today\u2019s limit of synthetic messages. Come back tomorrow.',
         budgetNote: 'This month\u2019s AI budget is used up.', aiOffNote: 'AI replies are switched off right now.',
         aiErrorNote: 'The expert could not answer just now. Try again in a moment.',
+        globalLimitNote: 'The site reached today\u2019s limit of AI messages for everyone. Come back tomorrow.',
+        sessionNote: 'Your session expired. Sign in again.', connNote: 'The page could not check your session. Reload the page; if it keeps happening, sign out and sign in again.',
+        byUser: 'Suggested by {name}',
+        topicH: 'Suggest a topic', topicHint: 'Propose a new question for the forum. An admin reviews it; once approved it becomes a new thread here.',
+        topicTitleL: 'Title', topicTitlePh: 'A short claim, e.g. \u201cAI tutors make office hours obsolete\u201d', topicBodyL: 'Question',
+        topicBodyPh: 'The question you want faculty to discuss\u2026', topicSend: 'Send suggestion',
+        topicSent: 'Thanks! Your topic was sent to the admins for review.', topicNeed: 'Write a title and a question (at least 3 characters each).',
+        topicSignIn: 'Sign in to suggest a topic.', topicError: 'Your topic could not be sent. Try again in a moment.',
         footer: 'Talk is an open forum: everyone reads the same threads, and messages show the author\u2019s name, date and time.' },
       es: { site0: 'Introducción', site1: 'Máquina del tiempo', site2: 'Tango', site3: 'Estudio de Enseñanza', site4: 'Caja de herramientas', site5: 'Foro',
         eyebrow: 'Foro', h1: 'Conversemos sobre IA en educación',
@@ -174,11 +198,19 @@ class Component extends DCLogic {
         limitNote: 'Llegaste al límite de mensajes sintéticos de hoy. Vuelve mañana.',
         budgetNote: 'Se usó el presupuesto de IA de este mes.', aiOffNote: 'Las respuestas con IA están apagadas en este momento.',
         aiErrorNote: 'El experto no pudo responder ahora. Inténtalo de nuevo en un momento.',
+        globalLimitNote: 'El sitio llegó al límite de mensajes con IA de hoy para todos. Vuelve mañana.',
+        sessionNote: 'Tu sesión venció. Vuelve a iniciar sesión.', connNote: 'La página no pudo revisar tu sesión. Recarga la página; si sigue pasando, cierra sesión y vuelve a entrar.',
+        byUser: 'Sugerida por {name}',
+        topicH: 'Sugiere un tema', topicHint: 'Propón una pregunta nueva para el foro. Un admin la revisa; cuando la aprueba, se convierte en un hilo nuevo aquí.',
+        topicTitleL: 'Título', topicTitlePh: 'Una afirmación corta, p. ej. \u201cLos tutores con IA vuelven obsoletas las horas de consulta\u201d', topicBodyL: 'Pregunta',
+        topicBodyPh: 'La pregunta que quieres que discutan los docentes\u2026', topicSend: 'Enviar sugerencia',
+        topicSent: '¡Gracias! Tu tema fue enviado a los admins para revisión.', topicNeed: 'Escribe un título y una pregunta (al menos 3 caracteres cada uno).',
+        topicSignIn: 'Inicia sesión para sugerir un tema.', topicError: 'No se pudo enviar tu tema. Inténtalo de nuevo en un momento.',
         footer: 'El Foro es abierto: todos leen los mismos hilos, y cada mensaje muestra el nombre del autor, la fecha y la hora.' }
     };
     var T = copy[lang];
 
-    var QUESTIONS = [
+    var BUILTIN = [
       { code: 'H1', en: { title: 'Assessment shifts from product to process', body: 'If a student\u2019s AI-assisted business plan is excellent, how do you know what they learned?' },
         es: { title: 'La evaluación pasa del producto al proceso', body: 'Si el plan de negocios de un estudiante, hecho con ayuda de IA, es excelente, ¿cómo sabes qué aprendió?' } },
       { code: 'H2', en: { title: 'Faculty capability, not tool access, decides learning gains', body: 'If your school bought every student the best AI tools tomorrow, would they learn more? What would have to change in your teaching first?' },
@@ -186,13 +218,19 @@ class Component extends DCLogic {
       { code: 'H3', en: { title: 'A degree keeps its value only where schools can verify human judgment', body: 'When agents can launch a venture and robots can build the prototype, what does an entrepreneurship degree certify?' },
         es: { title: 'Un título conserva su valor solo donde la escuela puede verificar el criterio humano', body: 'Cuando los agentes puedan lanzar un emprendimiento y los robots construir el prototipo, ¿qué certifica un título en emprendimiento?' } }
     ];
+    var QUESTIONS = (this.state.questions || [{ id: 1 }, { id: 2 }, { id: 3 }]).map(function (row, i) {
+      var b = BUILTIN[row.id - 1];
+      if (b) return { id: row.id, code: 'H' + (i + 1), en: b.en, es: b.es, by: T.byAuthor };
+      var L = { title: row.title, body: row.body };
+      return { id: row.id, code: 'H' + (i + 1), en: L, es: L, by: T.byUser.replace('{name}', row.suggested_by_name || T.you) };
+    });
     var EXPERTS = {
       dean: { name: 'Marisol Echeverría-Hale', color: 'var(--heading)', en: 'Dean', es: 'Decana' },
       researcher: { name: 'Tomás Alvarenga', color: 'var(--udd)', en: 'Researcher', es: 'Investigador' },
       practitioner: { name: 'Valentina Moreau', color: 'var(--green)', en: 'Practitioner', es: 'Practicante' }
     };
     var ORDER = ['dean', 'researcher', 'practitioner'];
-    var NOTICES = { daily_limit: T.limitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, signed_out: T.needSignInAsk };
+    var NOTICES = { daily_limit: T.limitNote, global_limit: T.globalLimitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, signed_out: T.needSignInAsk, session_expired: T.sessionNote, auth: T.sessionNote };
     var bridge = window.FAH && window.FAH.tango;
     var signedIn = Boolean(bridge && bridge.ready && bridge.signedIn);
     var me = signedIn ? this.state.me : null;
@@ -204,7 +242,7 @@ class Component extends DCLogic {
 
     var ask = function (q, who) {
       if (self.state.busy[q]) return;
-      if (!bridge || !signedIn) { self.setState({ notices: setFor('notices', q, T.needSignInAsk), signIns: setFor('signIns', q, Boolean(bridge)) }); return; }
+      if (!bridge) { self.setState({ notices: setFor('notices', q, T.needSignInAsk) }); return; }
       var started = Date.now(), think = 2000 + Math.random() * 1000;
       self.setState({ busy: setFor('busy', q, true), thinking: setFor('thinking', q, who), notices: setFor('notices', q, ''), signIns: setFor('signIns', q, false) });
       bridge.forumTurn({ questionId: q, persona: who, lang: self.state.lang }).then(function (res) {
@@ -212,7 +250,7 @@ class Component extends DCLogic {
           var ok = res && res.status === 'ok' && res.message;
           var done = function () {
             self.setState({ busy: setFor('busy', q, false), thinking: setFor('thinking', q, null),
-              notices: setFor('notices', q, ok ? '' : (NOTICES[res && res.reason] || T.aiErrorNote)),
+              notices: setFor('notices', q, ok ? '' : (NOTICES[res && res.reason] || T.aiErrorNote) + (res && res.reason !== 'signed_out' ? ' (' + (res.reason || res.status) + ')' : '')),
               signIns: setFor('signIns', q, Boolean(res && res.reason === 'signed_out')) });
           };
           if (ok) self.reload().then(done); else done();
@@ -221,13 +259,14 @@ class Component extends DCLogic {
     };
     var post = function (q) {
       var text = (self.state.drafts[q] || '').trim();
-      if (!bridge || !signedIn) { self.setState({ notices: setFor('notices', q, T.needSignInPost), signIns: setFor('signIns', q, Boolean(bridge)) }); return; }
+      if (!bridge) { self.setState({ notices: setFor('notices', q, T.needSignInPost) }); return; }
       if (!text) { self.setState({ notices: setFor('notices', q, T.needText), signIns: setFor('signIns', q, false) }); return; }
       self.setState({ posting: setFor('posting', q, true), notices: setFor('notices', q, '') });
-      bridge.postComment(q, text).then(function (ok) {
+      bridge.postComment(q, text).then(function (result) {
+        var ok = result === 'ok', out = result === 'signed_out';
         var after = function () {
           self.setState({ posting: setFor('posting', q, false), drafts: ok ? setFor('drafts', q, '') : self.state.drafts,
-            notices: setFor('notices', q, ok ? '' : T.postError) });
+            notices: setFor('notices', q, ok ? '' : out ? T.needSignInPost : T.postError), signIns: setFor('signIns', q, out) });
         };
         if (ok) self.reload().then(after); else after();
       });
@@ -239,8 +278,8 @@ class Component extends DCLogic {
       });
     };
 
-    var questions = QUESTIONS.map(function (qd, i) {
-      var q = i + 1, L = qd[lang];
+    var questions = QUESTIONS.map(function (qd) {
+      var q = qd.id, L = qd[lang];
       var rows = self.state.msgs.filter(function (m) { return m.question_id === q; });
       var msgs = rows.map(function (m) {
         var synthetic = m.sender !== 'person', E = EXPERTS[m.sender], mine = me && m.user_id === me.id;
@@ -262,7 +301,7 @@ class Component extends DCLogic {
           rowStyle: 'display: flex; justify-content: flex-start',
           bubbleStyle: 'max-width: 88%; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid ' + E.color });
       }
-      return { code: qd.code, title: L.title, body: L.body, msgs: msgs, empty: msgs.length === 0,
+      return { code: qd.code, by: qd.by, title: L.title, body: L.body, msgs: msgs, empty: msgs.length === 0,
         scrollKey: 'talk-' + q, count: String(msgs.length) + (thinker ? 't' : ''),
         draft: self.state.drafts[q], onDraft: function (e) { self.setState({ drafts: setFor('drafts', q, e.target.value) }); },
         post: function () { post(q); }, posting: Boolean(self.state.posting[q]),
@@ -270,9 +309,26 @@ class Component extends DCLogic {
         experts: ORDER.map(function (k) { return { name: EXPERTS[k].name, photo: 'images/persona-' + k + '.jpg', pick: function () { ask(q, k); } }; }) };
     });
 
-    var note = !bridge ? T.demoNote : signedIn ? T.aiNote : T.signedOutNote;
+    var suggest = function () {
+      var title = (self.state.topicTitle || '').trim(), body = (self.state.topicBody || '').trim();
+      if (self.state.topicBusy) return;
+      if (!bridge) { self.setState({ topicNotice: T.topicSignIn, topicOk: false }); return; }
+      if (title.length < 3 || body.length < 3) { self.setState({ topicNotice: T.topicNeed, topicOk: false }); return; }
+      self.setState({ topicBusy: true, topicNotice: '' });
+      bridge.suggestTopic({ title: title, body: body, lang: self.state.lang }).then(function (r) {
+        self.setState({ topicBusy: false, topicOk: r === 'ok',
+          topicNotice: r === 'ok' ? T.topicSent : r === 'signed_out' ? T.topicSignIn : T.topicError,
+          topicTitle: r === 'ok' ? '' : title, topicBody: r === 'ok' ? '' : body });
+      });
+    };
+    var note = !bridge ? T.demoNote : bridge.problem ? T.connNote : signedIn ? T.aiNote : T.signedOutNote;
     var loadMsg = this.state.loadState === 'loading' ? T.loading : this.state.loadState === 'error' ? T.loadError : '';
     return Object.assign(common, { t: T }, { questions: questions, note: note, loadMsg: loadMsg,
+      topicTitle: this.state.topicTitle, topicBody: this.state.topicBody, topicBusy: this.state.topicBusy,
+      topicNotice: this.state.topicNotice, topicSignInLink: this.state.topicNotice === T.topicSignIn,
+      onTopicTitle: function (e) { self.setState({ topicTitle: e.target.value }); },
+      onTopicBody: function (e) { self.setState({ topicBody: e.target.value }); },
+      suggest: suggest,
       signedOut: Boolean(bridge && bridge.ready) && !signedIn });
   }
 }
