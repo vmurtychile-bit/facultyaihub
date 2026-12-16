@@ -75,11 +75,16 @@ try {
   r = await fn('tango', user.token, { kind: 'forum', question_id: 1, personas: ['researcher'], lang: 'en' });
   check(r.json?.status === 'fallback' && r.json?.reason === 'daily_limit', 'daily limit for expert turns in Talk');
 
-  r = await fn('tango', user.token, { kind: 'forum_auto', question_id: 2, personas: ['dean'], lang: 'en' });
+  const run = crypto.randomUUID();
+  r = await fn('tango', user.token, { kind: 'forum_auto', question_id: 2, run_id: run, personas: ['dean'], lang: 'en' });
   check(r.status === 403, 'a user cannot use the continuous mode, even calling the function directly');
   r = await fn('tango', boss.token, { kind: 'forum_auto', question_id: 2, personas: ['researcher'], lang: 'en' });
+  check(r.status === 400, 'continuous mode needs a run id');
+  r = await fn('tango', boss.token, { kind: 'forum_auto', question_id: 2, run_id: run, personas: ['researcher'], lang: 'en' });
   if (r.json?.message) talkIds.push(r.json.message.id);
-  check(r.json?.status === 'ok' && r.json.message?.question_id === 2, 'an admin takes a continuous-mode turn');
+  check(r.json?.status === 'ok' && r.json.message?.question_id === 2 && r.json.run_turns === 1, 'an admin takes a continuous-mode turn');
+  r = await fn('tango', boss.token, { kind: 'forum', question_id: 999, personas: ['dean'], lang: 'en' });
+  check(r.status === 400, 'expert turns only on approved questions');
 
   r = await call(`/rest/v1/talk_messages?id=eq.${turn?.id}`, { method: 'DELETE', token: user.token, prefer: 'return=representation' });
   check(Array.isArray(r.json) && r.json.length === 0, 'a user cannot delete an expert message');

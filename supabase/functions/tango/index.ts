@@ -18,6 +18,11 @@
 //   debate   one expert takes the next turn of a debate among the experts (the page asks for turn after turn).
 //   forum    Talk: one expert adds one message to a question's public thread (body: question_id, personas: [one]).
 //   forum_auto  same, for the continuous mode in Admin. Only admins and superadmins (checked here, not in the page).
+//               body also has run_id (uuid): a run stops by itself after app_settings.auto_turns_per_run turns.
+//   ("debate", the Talk chats of v0.4.0 that kept running in the visitor's browser, is no longer accepted.)
+//
+// Every AI call is logged in ai_usage (tokens, cost) and counts toward app_settings.ai_calls_daily_limit for the
+// whole site; continuous mode also has auto_turns_daily_limit.
 //
 // Checks, in order: signed-in user, valid input, AI switched on, daily limit (AI replies), monthly budget.
 // Every message is saved with model, tokens and cost. When the AI can't be used the answer is
@@ -30,7 +35,7 @@ type PersonaId = 'dean' | 'researcher' | 'practitioner';
 type Kind = 'chat' | 'meeting' | 'vision' | 'debate' | 'forum' | 'forum_auto';
 
 const PERSONA_IDS: PersonaId[] = ['dean', 'researcher', 'practitioner'];
-const KINDS: Kind[] = ['chat', 'meeting', 'vision', 'debate', 'forum', 'forum_auto'];
+const KINDS: Kind[] = ['chat', 'meeting', 'vision', 'forum', 'forum_auto'];
 const FORUM_KINDS: Kind[] = ['forum', 'forum_auto'];
 const MAX_TEXT = 1500;
 const HISTORY_MESSAGES = 12;
@@ -70,6 +75,7 @@ interface Input {
   year: string | null;
   conversation_id: string | null;
   question_id: number | null;
+  run_id: string | null;
 }
 
 /** Validates the request body. Returns null when it's not acceptable. */
@@ -87,8 +93,13 @@ function parseInput(raw: unknown): Input | null {
   let question_id: number | null = null;
   if (FORUM_KINDS.includes(kind)) {
     question_id = Number(b.question_id);
-    if (!Number.isInteger(question_id) || question_id < 1 || question_id > PERSONAS_CONFIG.forum.length) return null;
-    b.text = PERSONAS_CONFIG.forum[question_id - 1];  // the question comes from the server's copy, not the page
+    if (!Number.isInteger(question_id) || question_id < 1) return null;
+    b.text = '(question)';  // replaced by the approved question from the database, never the page's copy
+  }
+  let run_id: string | null = null;
+  if (kind === 'forum_auto') {
+    if (typeof b.run_id !== 'string' || !UUID.test(b.run_id)) return null;
+    run_id = b.run_id;
   }
 
   const mode = b.mode === 'converse' ? 'converse' : 'spar';
@@ -107,7 +118,7 @@ function parseInput(raw: unknown): Input | null {
     if (typeof b.conversation_id !== 'string' || !UUID.test(b.conversation_id)) return null;
     conversation_id = b.conversation_id;
   }
-  return { kind, personas, mode, text, lang, year, conversation_id, question_id };
+  return { kind, personas, mode, text, lang, year, conversation_id, question_id, run_id };
 }
 
 /** Value stored in the "mode" column: the stance for chats and meetings, the kind otherwise. */
@@ -181,6 +192,29 @@ async function askExpert(apiKey: string, id: PersonaId, input: Input, transcript
   return { persona: id, text: text.slice(0, 4000), model: p.model, input_tokens: inTok, output_tokens: outTok, cost_usd: cost };
 }
 
+type Db = ReturnType<typeof createClient>;
+
+/** Logs one AI call (ok or failed) in ai_usage. */
+async function logUsage(db: Db, row: { kind: string; user_id: string; run_id?: string | null; model?: string | null;
+  input_tokens?: number; output_tokens?: number; cost_usd?: number; ok: boolean }) {
+  const { error } = await db.from('ai_usage').insert({ fn: 'tango', images: 0, run_id: null, model: null,
+    input_tokens: 0, output_tokens: 0, cost_usd: 0, ...row });
+  if (error) console.error('log usage', error.message);
+}
+
+/** askExpert, logged. */
+async function askLogged(db: Db, apiKey: string, id: PersonaId, input: Input, transcript: string, userId: string): Promise<Reply> {
+  try {
+    const r = await askExpert(apiKey, id, input, transcript);
+    await logUsage(db, { kind: input.kind, user_id: userId, run_id: input.run_id, model: r.model,
+      input_tokens: r.input_tokens, output_tokens: r.output_tokens, cost_usd: r.cost_usd, ok: true });
+    return r;
+  } catch (e) {
+    await logUsage(db, { kind: input.kind, user_id: userId, run_id: input.run_id, model: PERSONAS_CONFIG.personas[id].model, ok: false });
+    throw e;
+  }
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('Origin');
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(origin) });
@@ -206,6 +240,11 @@ Deno.serve(async (req) => {
   // 3. Switches and limits
   const { data: settings, error: settingsError } = await db.from('app_settings').select('*').single();
   if (settingsError || !settings) return json({ status: 'error', reason: 'settings' }, 500, origin);
+  const { data: caps, error: capsError } = await db.rpc('ai_caps', { p_run: input.run_id }).single();
+  if (capsError || !caps) return json({ status: 'error', reason: 'quota' }, 500, origin);
+  if (caps.site_today + input.personas.length > settings.ai_calls_daily_limit) {
+    return json({ status: 'fallback', reason: 'global_limit', limit: settings.ai_calls_daily_limit }, 200, origin);
+  }
 
   // Talk forum: its own permissions, limits and table.
   if (FORUM_KINDS.includes(input.kind)) {
@@ -214,7 +253,18 @@ Deno.serve(async (req) => {
       if (!profile || (profile.role !== 'admin' && profile.role !== 'superadmin')) {
         return json({ status: 'error', reason: 'forbidden' }, 403, origin);
       }
+      // The continuous mode stops by itself: per run, and per day for the whole site.
+      if (caps.run_turns >= settings.auto_turns_per_run) {
+        return json({ status: 'fallback', reason: 'auto_run_limit', limit: settings.auto_turns_per_run }, 200, origin);
+      }
+      if (caps.auto_today >= settings.auto_turns_daily_limit) {
+        return json({ status: 'fallback', reason: 'auto_daily_limit', limit: settings.auto_turns_daily_limit }, 200, origin);
+      }
     }
+    const { data: question } = await db.from('talk_questions')
+      .select('id, title, body').eq('id', input.question_id).eq('status', 'approved').maybeSingle();
+    if (!question) return json({ status: 'error', reason: 'input' }, 400, origin);
+    input.text = `${question.title}: ${question.body}`;
     if (!settings.ai_enabled || !anthropicKey) return json({ status: 'fallback', reason: 'ai_disabled' }, 200, origin);
     const { data: tq } = await db.rpc('talk_quota', { p_user: userId }).single();
     if (!tq) return json({ status: 'error', reason: 'quota' }, 500, origin);
@@ -230,7 +280,7 @@ Deno.serve(async (req) => {
     const thread = (recent ?? []).reverse().map((m) => `[${speakerOf(m)}]: ${m.content}`).join('\n');
     const id = input.personas[0];
     let reply: Reply;
-    try { reply = await askExpert(anthropicKey, id, input, thread); } catch (e) {
+    try { reply = await askLogged(db, anthropicKey, id, input, thread, userId); } catch (e) {
       console.error(String(e));
       return json({ status: 'fallback', reason: BILLING_ERROR.test(String(e)) ? 'budget' : 'ai_error' }, 200, origin);
     }
@@ -238,6 +288,7 @@ Deno.serve(async (req) => {
       question_id: input.question_id, sender: id, user_id: null, requested_by: userId,
       author_name: PERSONAS_CONFIG.personas[id].name, content: reply.text, model: reply.model,
       input_tokens: reply.input_tokens, output_tokens: reply.output_tokens, cost_usd: reply.cost_usd,
+      auto: input.kind === 'forum_auto',
     }).select('id, question_id, sender, author_name, content, model, created_at').single();
     if (saveError || !saved) {
       console.error('save talk', saveError?.message);
@@ -245,6 +296,8 @@ Deno.serve(async (req) => {
     }
     return json({
       status: 'ok', message: saved,
+      run_turns: input.kind === 'forum_auto' ? caps.run_turns + 1 : null,
+      run_limit: input.kind === 'forum_auto' ? settings.auto_turns_per_run : null,
       remaining: input.kind === 'forum' ? Math.max(0, settings.talk_turns_daily_limit - tq.turns_today - 1) : null,
     }, 200, origin);
   }
@@ -285,13 +338,13 @@ Deno.serve(async (req) => {
     turn += `[Visitor]: ${input.text}`;
     for (const id of input.personas) {
       try {
-        const r = await askExpert(anthropicKey, id, input, turn);
+        const r = await askLogged(db, anthropicKey, id, input, turn, userId);
         replies.push(r);
         turn += `\n[${speakerName(id)}]: ${r.text}`;
       } catch (e) { errors.push(e); failed.push(id); }
     }
   } else {
-    const results = await Promise.allSettled(input.personas.map((id) => askExpert(anthropicKey, id, input!, transcript)));
+    const results = await Promise.allSettled(input.personas.map((id) => askLogged(db, anthropicKey, id, input!, transcript, userId)));
     results.forEach((r, i) => {
       if (r.status === 'fulfilled') replies.push(r.value);
       else { errors.push(r.reason); failed.push(input!.personas[i]); }

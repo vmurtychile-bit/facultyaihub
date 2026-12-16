@@ -453,7 +453,8 @@
   // gateway check is off: it works with the new publishable keys and asymmetric JWTs.
   "functions": {
     "tango": { "verify_jwt": false },
-    "future-image": { "verify_jwt": false }
+    "future-image": { "verify_jwt": false },
+    "admin-ai": { "verify_jwt": false }
   },
 
   "edge_runtime": {

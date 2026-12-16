@@ -12,85 +12,14 @@
 // Answers { status: "ok", images } | { status: "fallback", reason } | { status: "error", reason }.
 //
 // Provider: Mistral (Vik's account), its built-in image_generation tool through the Conversations API.
-// Secret: MISTRAL_API_KEY. The campus photo is sent as the reference image; the tool draws a new picture
+// Key: Vault secret "image_api_key" (pasted in /admin by a superadmin), or the MISTRAL_API_KEY secret. Every
+// image is logged in ai_usage and counts toward app_settings.ai_calls_daily_limit. The campus photo is sent as the reference image; the tool draws a new picture
 // guided by it and by the description in the prompt (it is not a pixel-level edit of the photo).
 
 import { cors, json, serviceClient, currentUser } from '../_shared/http.ts';
+import { VIEWS, COST_PER_IMAGE_USD, imageKey, generateImage, logImages } from '../_shared/images.ts';
 
-const VIEWS = ['aerial', 'building', 'classroom'] as const;
-type View = typeof VIEWS[number];
 const BUCKET = 'vision-images';
-const MISTRAL = 'https://api.mistral.ai/v1';
-const MODEL = 'mistral-medium-latest';
-// Mistral bills the image tool per image (about USD 0.10 each, Dec 2026); tokens add a fraction of a cent.
-const COST_PER_IMAGE_USD = 0.1;
-// The real campus photos used as references. 2027 has no photos of its own yet: it uses 2026.
-const SITE = 'https://www.facultyaihub.com';
-const PHOTO_YEAR: Record<string, string> = { '2027': '2026', '2026': '2026', '2030': '2030', '2035': '2035', '2040': '2040', '2050': '2050' };
-
-const VIEW_TEXT: Record<View, string> = {
-  aerial: 'an aerial photograph of the Universidad del Desarrollo campus at San Carlos de Apoquindo, Santiago, Chile, with the Andes foothills behind',
-  building: 'a photograph of the main building of the Universidad del Desarrollo campus at San Carlos de Apoquindo, Santiago, Chile',
-  classroom: 'a photograph of a classroom at the Universidad del Desarrollo, Santiago, Chile, during an entrepreneurship class',
-};
-
-function prompt(view: View, year: string, vision: string): string {
-  return [
-    `Create one realistic photograph: ${VIEW_TEXT[view]}, imagined in the year ${year}.`,
-    'Keep it recognisable as this same campus: same architecture, landscape and light as the reference photo.',
-    `Show the changes described in this vision of learning, written by a professor:\n"""${vision.slice(0, 900)}"""`,
-    'Photographic style, natural colours, no text, no logos, no watermarks. People, if any, are fictional and not',
-    'identifiable. Do not ask questions: generate the image now with the image generation tool.',
-  ].join('\n');
-}
-
-let agentId: string | null = null; // created once per function instance
-
-async function mistral(path: string, key: string, body?: unknown): Promise<Response> {
-  return await fetch(MISTRAL + path, {
-    method: body ? 'POST' : 'GET',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: body ? 'application/json' : 'application/octet-stream' },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-}
-
-async function ensureAgent(key: string): Promise<string> {
-  if (agentId) return agentId;
-  const res = await mistral('/agents', key, {
-    model: MODEL, name: 'facultyaihub future pictures',
-    description: 'Draws the UDD campus as imagined in a vision of the future.',
-    instructions: 'Always use the image generation tool to create exactly one image. Never answer with text only.',
-    tools: [{ type: 'image_generation' }],
-    completion_args: { temperature: 0.3, top_p: 0.95 },
-  });
-  if (!res.ok) throw new Error(`agent ${res.status} ${(await res.text()).slice(0, 200)}`);
-  agentId = (await res.json()).id;
-  return agentId!;
-}
-
-/** Asks Mistral for one picture and returns its bytes. Tries with the reference photo, then text only. */
-async function generate(key: string, view: View, year: string, vision: string): Promise<Uint8Array> {
-  const agent = await ensureAgent(key);
-  const text = prompt(view, year, vision);
-  const photo = `${SITE}/images/${view}-${PHOTO_YEAR[year] ?? '2026'}.jpg`;
-  const attempts = [
-    [{ role: 'user', content: [{ type: 'text', text }, { type: 'image_url', image_url: photo }] }],
-    text,
-  ];
-  let last = '';
-  for (const inputs of attempts) {
-    const res = await mistral('/conversations', key, { agent_id: agent, inputs, stream: false, store: false });
-    if (!res.ok) { last = `conversation ${res.status} ${(await res.text()).slice(0, 200)}`; continue; }
-    const data = await res.json();
-    const chunk = (data.outputs ?? []).flatMap((o: { content?: unknown }) => Array.isArray(o.content) ? o.content : [])
-      .find((c: { type?: string; file_id?: string }) => c.type === 'tool_file' && c.file_id);
-    if (!chunk) { last = 'no image in the answer'; continue; }
-    const file = await mistral(`/files/${chunk.file_id}/content`, key);
-    if (!file.ok) { last = `download ${file.status}`; continue; }
-    return new Uint8Array(await file.arrayBuffer());
-  }
-  throw new Error(`${view}: ${last}`);
-}
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('Origin');
@@ -115,8 +44,13 @@ Deno.serve(async (req) => {
   const { data: settings } = await db.from('app_settings').select('*').single();
   if (!settings) return json({ status: 'error', reason: 'settings' }, 500, origin);
   if (!settings.ai_enabled) return json({ status: 'fallback', reason: 'ai_disabled' }, 200, origin);
-  const key = Deno.env.get('MISTRAL_API_KEY');
+  const key = await imageKey(db);
   if (!key) return json({ status: 'fallback', reason: 'image_provider_missing' }, 200, origin);
+  const { data: caps } = await db.rpc('ai_caps', { p_run: null }).single();
+  if (!caps) return json({ status: 'error', reason: 'quota' }, 500, origin);
+  if (caps.site_today + VIEWS.length > settings.ai_calls_daily_limit) {
+    return json({ status: 'fallback', reason: 'global_limit', limit: settings.ai_calls_daily_limit }, 200, origin);
+  }
 
   const { data: quota } = await db.rpc('image_quota', { p_user: user.id }).single();
   if (!quota) return json({ status: 'error', reason: 'quota' }, 500, origin);
@@ -134,7 +68,7 @@ Deno.serve(async (req) => {
   if (!claimed?.length) return json({ status: 'error', reason: 'already_rendered' }, 409, origin);
 
   const results = await Promise.allSettled(VIEWS.map(async (view) => {
-    const bytes = await generate(key, view, vision.year, vision.content);
+    const bytes = await generateImage(key, view, vision.year, vision.content);
     const path = `${visionId}/${view}.png`;
     const { error } = await db.storage.from(BUCKET).upload(path, bytes, { contentType: 'image/png', upsert: true });
     if (error) throw new Error(`${view}: storage ${error.message}`);
@@ -143,6 +77,7 @@ Deno.serve(async (req) => {
   const made = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
   results.forEach((r) => { if (r.status === 'rejected') console.error(String(r.reason)); });
   const cost = made.length * COST_PER_IMAGE_USD;
+  await logImages(db, { kind: 'image', fn: 'future-image', user_id: user.id, images: made.length, ok: made.length === VIEWS.length });
 
   if (made.length < VIEWS.length) {
     await db.from('tm_visions').update({ image_status: 'failed', image_cost_usd: cost }).eq('id', visionId);

@@ -111,17 +111,11 @@ try {
   r = await tango(other.token, { kind: 'vision', personas: ['dean', 'researcher'], lang: 'en', year: '2030', text: 'x' });
   check(r.status === 400, 'vision comment accepts one expert only');
 
-  const topic = 'What should a grade certify: the output, the process, or the judgment behind it?';
-  r = await tango(other.token, { kind: 'debate', personas: ['dean'], lang: 'en', text: topic });
-  const debate = r.json?.conversation_id;
-  check(r.json?.status === 'ok' && debate, 'debate: first turn');
-  r = await tango(other.token, { kind: 'debate', personas: ['researcher'], lang: 'en', text: topic, conversation_id: debate });
-  check(r.json?.status === 'ok' && r.json.conversation_id === debate, 'debate: second turn continues the same debate');
-  console.log(`      debate researcher: ${(r.json?.replies?.[0]?.text ?? '').slice(0, 110).replace(/\n/g, ' ')}…`);
-  r = await call(`/rest/v1/tango_messages?select=sender&conversation_id=eq.${debate}&order=id`, { token: other.token });
-  check(r.json?.map((m) => m.sender).join(',') === 'user,dean,researcher', 'debate history: question saved once, then each turn');
+  // The v0.4.0 Talk debates ran by themselves in visitors' browsers: the server no longer accepts them (15 Dec 2026).
+  r = await tango(other.token, { kind: 'debate', personas: ['dean'], lang: 'en', text: 'What should a grade certify?' });
+  check(r.status === 400 && r.json?.reason === 'input', 'old self-running debates are refused');
   r = await call(`/rest/v1/tango_conversations?select=kind&user_id=eq.${other.id}&order=created_at`, { token: other.token });
-  check(r.json?.map((c) => c.kind).join(',') === 'meeting,vision,debate', 'conversations are tagged with their kind');
+  check(r.json?.map((c) => c.kind).join(',') === 'meeting,vision', 'conversations are tagged with their kind');
 
   // Shared visions
   r = await call('/rest/v1/tm_visions', { method: 'POST', token: other.token, prefer: 'return=minimal',
