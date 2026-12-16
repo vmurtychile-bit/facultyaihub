@@ -4,6 +4,15 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-16
+
+### Changed
+- Intro: Vik's welcome video 2.2 (3:21), converted from .mov (HEVC, 183 MB) to MP4 H.264 720p (19.9 MB) so every browser plays it; new poster.
+- Account: no "Change password" section; "Forgot password?" is a link under the sign-in form instead of a tab.
+
+### Added
+- Intro: Vik's AI Disclosure in the footer (English as written by Vik, Spanish translation).
+
 ## [0.6.0] - 2026-12-15
 
 Round 2 of Vik's changes (15 Dec 2026): what broke before his class.
