@@ -16,6 +16,7 @@ const DICT = {
     signedInAs: 'Signed in as', saveName: 'Save name', changePassword: 'Change password',
     admin: 'Admin', signOut: 'Sign out', history: 'My Tango conversations',
     checkEmail: 'Check your email and open the link to confirm your account.',
+    accountCreated: 'Your account is ready and you are signed in. Try Tango, Talk and the Time Machine.',
     resetSent: 'If that email has an account, a reset link is on its way.',
     saved: 'Saved.', passwordSaved: 'Password updated.',
     roleSuperadmin: 'Superadmin', roleAdmin: 'Admin', roleUser: 'User',
@@ -34,6 +35,7 @@ const DICT = {
     signedInAs: 'Sesión iniciada como', saveName: 'Guardar nombre', changePassword: 'Cambiar contraseña',
     admin: 'Administración', signOut: 'Cerrar sesión', history: 'Mis conversaciones de Tango',
     checkEmail: 'Revisa tu correo y abre el enlace para confirmar tu cuenta.',
+    accountCreated: 'Tu cuenta está lista y ya iniciaste sesión. Prueba Tango, el Foro y la Máquina del tiempo.',
     resetSent: 'Si ese correo tiene una cuenta, te enviamos un enlace para cambiar la contraseña.',
     saved: 'Guardado.', passwordSaved: 'Contraseña actualizada.',
     roleSuperadmin: 'Superadmin', roleAdmin: 'Admin', roleUser: 'Usuario',
@@ -132,6 +134,12 @@ document.getElementById('form-signup').addEventListener('submit', (e) => {
       return showMessage(sections.out, t('errExists'), true);
     }
     f.reset();
+    // Accounts are confirmed at once while there is no email server (supabase/auth-config.json): then
+    // Supabase returns a session and the visitor is already signed in.
+    if (data.session) {
+      await render();
+      return showMessage(sections.in, t('accountCreated'));
+    }
     showMessage(sections.out, t('checkEmail'));
   });
 });
@@ -185,17 +193,19 @@ document.getElementById('form-profile').addEventListener('submit', (e) => {
 
 // Sign out
 document.getElementById('sign-out').addEventListener('click', async () => {
-  await supabase.auth.signOut();
+  // Only this browser: signing out must not end the session on the visitor's other devices.
+  await supabase.auth.signOut({ scope: 'local' });
   render();
 });
 
+// Supabase calls run after the auth callback returns (setTimeout): calling them inside it can lock up.
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') {
     recovering = true;
-    render();
+    setTimeout(render, 0);
     return;
   }
-  if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') render();
+  if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setTimeout(render, 0);
 });
 
 setupPage(DICT, () => {
