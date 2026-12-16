@@ -4,6 +4,27 @@ All notable changes to facultyaihub.com. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+Round 2 of Vik's changes (15 Dec 2026): what broke before his class.
+
+### Fixed
+- Signed in, Tango, Talk and Time Machine behaved as if nobody was signed in (scripted replies, "Sign in to post a comment") while the menu showed the account. The pages' session check (`tango-bridge.js`) could wait forever on supabase-js's cross-tab session lock; now the session comes with the auth event, no check waits more than 8 seconds, every action checks the session again, the lock is per page, and supabase-js is served by the site (`js/vendor/`) instead of a CDN.
+- When the AI fails, Tango and Time Machine show the error and its reason instead of a scripted reply. Scripted replies are only for visitors who are not signed in.
+- Latest visions and the Talk threads load for everyone as soon as the page connects, signed in or not.
+- Signing out no longer ends the session on the user's other devices.
+
+### Added
+- Sign-up is open: new accounts are confirmed at once (there is no email server yet). Email links go to https://facultyaihub.com.
+- Talk: "Suggest a topic" for signed-in users; admins approve (it becomes a new thread) or reject it in Admin. Table `talk_questions`.
+- Server-side AI caps, set in Admin: AI calls per day for the whole site (default 300), continuous-mode turns per run (12, the run stops by itself) and per day (36), on top of the per-user limits. Every AI call is logged in `ai_usage`.
+- Admin: "AI use today" (calls, tokens and cost per function), suggested topics, and the image API key (superadmins): pasted once, checked with Mistral, stored in Supabase Vault, never shown again; "Test image generation" draws one picture.
+- Edge Function `admin-ai` (image key status, save and test).
+
+### Removed
+- The Edge Function no longer accepts `debate`, the self-running Talk chats of v0.4.0 that kept calling the AI from visitors' browsers.
+- Intro and Time Machine: "This site stays open after the course. Keep the conversation going."
+
 ## [0.5.0] - 2026-12-14
 
 Changes requested by Vik on 14 Dec 2026 (round 1), and his new welcome video.

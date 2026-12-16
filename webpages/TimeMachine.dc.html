@@ -160,7 +160,6 @@ body{margin:0}
 
 <footer style="border-top: 1px solid var(--gold); padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted)">
 <span>facultyaihub.com · Preferred Futures · Vik Murty</span>
-<span>This site stays open after the course. Keep the conversation going.</span>
 </footer>
 
 </div>
@@ -183,6 +182,8 @@ class Component extends DCLogic {
       started = true;
       self.reload();
     };
+    // Latest visions are public: they load as soon as the bridge exists, signed in or not.
+    window.addEventListener('fah:tango-load', function () { load(); self.forceUpdate(); });
     window.addEventListener('fah:tango-auth', function () { load(); self.forceUpdate(); });
     load();
     setTimeout(function () { if (!started) self.setState({ remoteState: 'offline' }); }, 6000);
@@ -497,10 +498,10 @@ class Component extends DCLogic {
       practitioner: { name: 'Valentina Moreau', en: { role: 'Practitioner', ask: 'Ask the practitioner' }, es: { role: 'Practicante', ask: 'Preguntar a la practicante' } }
     };
     var MODEL_LABELS = { 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5', 'claude-haiku-4-5-20251001': 'Claude Haiku 4.5' };
-    var NOTICES = { daily_limit: T.limitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, signed_out: T.signInAsk };
+    var NOTICES = { daily_limit: T.limitNote, global_limit: T.limitNote, budget: T.budgetNote, ai_disabled: T.aiOffNote, signed_out: T.signInAsk };
     var ask = function (k) {
       if (self.state.asking) return;
-      if (!bridge || !signedIn) { self.setState({ askNotice: T.signInAsk, askSignIn: Boolean(bridge) }); return; }
+      if (!bridge) { self.setState({ askNotice: T.signInAsk, askSignIn: false }); return; }
       var text = shown ? shown.text : y.lede;
       var about = shown ? T.aboutVision.replace('{who}', whoOf(shown)) : T.aboutScenario.replace('{year}', cur.year);
       var key = Date.now() + k, started = Date.now(), think = 2000 + Math.random() * 1000;
@@ -511,7 +512,9 @@ class Component extends DCLogic {
           var comments = self.state.comments.map(function (c) {
             return c.key !== key ? c : (ok ? { key: key, from: k, about: about, text: res.replies[0].text, model: res.replies[0].model } : null);
           }).filter(function (c) { return c; });
-          self.setState({ comments: comments, asking: false, askNotice: ok ? '' : (NOTICES[res && res.reason] || T.aiErrorNote),
+          var reason = res ? (res.reason || res.status) : 'network';
+          self.setState({ comments: comments, asking: false,
+            askNotice: ok ? '' : reason === 'signed_out' ? T.signInAsk : (NOTICES[reason] || T.aiErrorNote) + ' (' + reason + ')',
             askSignIn: Boolean(res && res.reason === 'signed_out') });
         }, Math.max(0, think - (Date.now() - started)));
       });
@@ -526,7 +529,7 @@ class Component extends DCLogic {
         text: c.thinking ? E.name.split(' ')[0] + ' ' + T.thinking : c.text, textClass: c.thinking ? 'pf-thinking' : '' };
     });
 
-    var PIC_NOTICES = { image_provider_missing: T.picsNotReady, daily_limit: T.picsLimit, budget: T.budgetNote,
+    var PIC_NOTICES = { image_provider_missing: T.picsNotReady, daily_limit: T.picsLimit, global_limit: T.picsLimit, budget: T.budgetNote,
       ai_disabled: T.aiOffNote, image_error: T.picsFailed, signed_out: T.savedLocal };
     var busyPics = this.state.switching || this.state.rendering;
 
@@ -548,22 +551,24 @@ class Component extends DCLogic {
         var text = (self.state.draft || '').trim();
         if (!text || busyPics) return;
         var v = { year: cur.year, text: text.slice(0, 1200), role: (self.state.role || '').trim().slice(0, 80), city: (self.state.city || '').trim().slice(0, 80) };
-        if (!bridge || !signedIn) {
+        var keepLocal = function () {
           // Not signed in: the vision is shown on this device only, with the real photos.
           v.key = 'l' + Date.now();
-          self.setState({ local: self.state.local.concat([v]), draft: '', selected: v.key,
+          self.setState({ local: self.state.local.concat([v]), draft: '', selected: v.key, rendering: false,
             picNotice: T.savedLocal, picSignIn: Boolean(bridge) });
-          return;
-        }
+        };
+        if (!bridge) { keepLocal(); return; }
         self.setState({ rendering: true, picNotice: '', picSignIn: false, draft: '' });
-        bridge.saveVision({ year: v.year, content: v.text, role: v.role, city: v.city }).then(function (id) {
+        bridge.saveVision({ year: v.year, content: v.text, role: v.role, city: v.city }).then(function (saved) {
+          if (saved.error === 'signed_out') { keepLocal(); return; }
+          var id = saved.id;
           if (!id) { self.setState({ rendering: false, draft: v.text, picNotice: T.saveError }); return; }
           self.setState({ selected: 'r' + id });
           bridge.renderVision(id).then(function (res) {
             self.reload().then(function () {
               var ok = res && res.status === 'ok';
               self.setState({ rendering: false, selected: 'r' + id,
-                picNotice: ok ? T.picsReady : (PIC_NOTICES[res && res.reason] || T.picsFailed) });
+                picNotice: ok ? T.picsReady : (PIC_NOTICES[res && res.reason] || (T.picsFailed + ' (' + (res && res.reason) + ')')) });
             });
           });
         });

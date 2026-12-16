@@ -11,7 +11,8 @@ OUT = os.path.join(HERE, 'site')
 
 # Added to every designed page: saved theme and language (before paint), account button and its styles.
 PREFS_HEAD = '<script src="js/prefs.js"></script>'
-APP_HEAD = '<link rel="stylesheet" href="css/app.css">\n<script type="module" src="js/account-widget.js"></script>'
+# supabase-js is served by this site (one file) and runs before the modules that use it (see src/js/supabase.js).
+APP_HEAD = '<link rel="stylesheet" href="css/app.css">\n<script defer src="js/vendor/supabase-js-2.120.0.umd.js"></script>\n<script type="module" src="js/account-widget.js"></script>'
 # Extra scripts for specific pages (connect the design to the backend).
 PAGE_SCRIPTS = {'tango.html': ['js/tango-bridge.js'], 'time-machine.html': ['js/tango-bridge.js'], 'talk.html': ['js/tango-bridge.js']}
 

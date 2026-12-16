@@ -69,3 +69,4 @@ Work is built on the `develop` branch and published to `main` in releases.
 - [x] Release `v0.3.0` (Tango with AI, history)
 - [x] Release `v0.4.0` (Vik's adjustments of 13 Dec, intro video)
 - [x] Release `v0.5.0` (Vik's round 1 of 14 Dec, new welcome video)
+- [x] Release `v0.6.0` (Vik's round 2 of 15 Dec: session fix, open sign-up, AI caps, Talk topics, image key)

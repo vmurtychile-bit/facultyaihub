@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<script defer src="js/vendor/supabase-js-2.120.0.umd.js"></script>
 <script type="module" src="js/admin.js"></script>
 </head>
 <body class="fah-page">
@@ -35,6 +36,19 @@
     <p class="fah-lede" id="who"></p>
     <p id="history-link" hidden><a class="fah-btn secondary" href="history.html?all=1" data-t="allHistory" style="display:inline-flex;align-items:center;text-decoration:none"></a></p>
 
+    <h2 data-t="usageTitle"></h2>
+    <section id="usage" class="fah-card wide">
+      <p class="fah-hint" id="usage-summary"></p>
+      <div class="fah-table-wrap">
+        <table class="fah-table">
+          <thead><tr><th data-t="colFn"></th><th data-t="colKind"></th><th data-t="colCalls"></th><th data-t="colFailed"></th><th data-t="colTokens"></th><th data-t="colImages"></th><th data-t="colCost"></th></tr></thead>
+          <tbody id="usage-rows"></tbody>
+        </table>
+      </div>
+      <p style="margin:8px 0 0"><button class="fah-btn secondary" type="button" id="usage-refresh" data-t="refresh"></button></p>
+      <p class="fah-msg" role="status" aria-live="polite"></p>
+    </section>
+
     <h2 data-t="settingsTitle"></h2>
     <section id="settings" class="fah-card wide">
       <form id="form-settings" class="fah-form">
@@ -44,6 +58,9 @@
           <label><span data-t="imagesLimit"></span><input type="number" name="images_daily_limit" min="0" max="100" required></label>
           <label><span data-t="talkLimit"></span><input type="number" name="talk_turns_daily_limit" min="0" max="1000" required></label>
           <label><span data-t="budget"></span><input type="number" name="monthly_budget_usd" min="0" step="0.01" required></label>
+          <label><span data-t="siteLimit"></span><input type="number" name="ai_calls_daily_limit" min="0" max="10000" required></label>
+          <label><span data-t="runLimit"></span><input type="number" name="auto_turns_per_run" min="1" max="60" required></label>
+          <label><span data-t="autoDayLimit"></span><input type="number" name="auto_turns_daily_limit" min="0" max="500" required></label>
         </div>
         <p class="fah-hint" id="settings-note"></p>
         <button class="fah-btn" type="submit" data-t="saveSettings"></button>
@@ -58,7 +75,7 @@
         <div class="fah-settings">
           <label><span data-t="autoQuestion"></span>
             <select name="question"><option value="1">H1</option><option value="2">H2</option><option value="3">H3</option></select></label>
-          <label><span data-t="autoTurns"></span><input type="number" name="turns" min="1" max="30" value="6" required></label>
+          <label><span data-t="autoTurns"></span><input type="number" name="turns" min="1" max="12" value="6" required></label>
         </div>
         <p style="display:flex; gap:12px; flex-wrap:wrap; margin:0">
           <button class="fah-btn" type="submit" data-t="autoStart"></button>
@@ -66,6 +83,35 @@
         </p>
       </form>
       <p class="fah-hint" id="auto-status" role="status" aria-live="polite"></p>
+      <p class="fah-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <h2 data-t="topicsTitle"></h2>
+    <section id="topics" class="fah-card wide">
+      <p class="fah-hint" data-t="topicsHint"></p>
+      <div class="fah-table-wrap" style="max-height: 420px; overflow-y: auto">
+        <table class="fah-table">
+          <thead><tr><th data-t="colDate"></th><th data-t="colBy"></th><th data-t="colTopic"></th><th data-t="colStatus"></th><th></th></tr></thead>
+          <tbody id="topic-rows"></tbody>
+        </table>
+      </div>
+      <p class="fah-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <h2 data-t="keyTitle"></h2>
+    <section id="imagekey" class="fah-card wide">
+      <p class="fah-hint" data-t="keyHint"></p>
+      <p id="key-status" class="fah-lede" style="margin:0 0 12px"></p>
+      <form id="form-key" class="fah-form" autocomplete="off">
+        <label><span data-t="keyLabel"></span><input type="password" name="key" autocomplete="new-password" minlength="20" maxlength="200" spellcheck="false" required></label>
+        <p style="display:flex; gap:12px; flex-wrap:wrap; margin:0">
+          <button class="fah-btn" type="submit" data-t="keySave"></button>
+          <button class="fah-btn secondary" type="button" id="key-test" data-t="keyTest"></button>
+        </p>
+      </form>
+      <p class="fah-hint" id="key-only-super" data-t="keyOnlySuper" hidden></p>
+      <p id="key-test-out" class="fah-hint" role="status" aria-live="polite"></p>
+      <img id="key-test-img" alt="" hidden style="max-width: 360px; width: 100%; border-radius: 6px; border: 1px solid var(--line, #ccc)">
       <p class="fah-msg" role="status" aria-live="polite"></p>
     </section>
 

@@ -150,5 +150,5 @@ async function load() {
 }
 
 setupPage(DICT, () => { if (me) { renderList(); if (openId) closeDetail(); } });
-supabase.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') load(); });
+supabase.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setTimeout(load, 0); });
 load();

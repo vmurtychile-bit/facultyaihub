@@ -73,14 +73,43 @@ npx supabase functions deploy tango --remote=rvihvppcohqilaabrjhh --use-api --no
   one-time link, and it's stored with the `secrets set` command above. Credit is shared with Vik's other API use:
   keep the monthly budget in `/admin` below what's left (USD 20 to start).
 
+## Session on the pages (fixed 15 Dec 2026)
+
+Tango, Talk and Time Machine learn about the session from `src/js/tango-bridge.js`, the account button from
+`src/js/account-widget.js`. Rules that keep them in agreement:
+- The session comes with `supabase.auth.onAuthStateChange((event, session) => ...)`. Never call Supabase (or `await`
+  anything from it) inside that callback: it can lock up. Use `setTimeout(..., 0)` if you must.
+- Every session check has a time limit (`checkSession`/`getSession` in `src/js/supabase.js`, 8 s).
+- The client uses a per-page lock instead of the browser-wide one (Safari kept the shared lock and pages waited forever).
+- supabase-js is a local file, `src/js/vendor/supabase-js-2.120.0.umd.js`, loaded before the modules. To update it,
+  download the new `dist/umd/supabase.js`, change the file name and the version in `build_site.py`, `src/*.html` and
+  `SUPABASE_JS_URL` (backup) in `src/js/config.js`.
+
+## AI caps and the usage log
+
+Every AI call by the Edge Functions is a row in `ai_usage` (function, kind, user, model, tokens, images, cost, ok).
+Admin > "AI use today" sums it since midnight, Chile time. Caps, all in Admin and all checked on the server:
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `tango_daily_limit` | 60 | AI replies per user per day (Tango, Faculty Meeting, Time Machine comments) |
+| `talk_turns_daily_limit` | 20 | Talk expert turns per user per day |
+| `images_daily_limit` | 3 (Vik set 10) | Time Machine renders per user per day (3 images each) |
+| `ai_calls_daily_limit` | 300 | AI calls per day for the whole site, every feature |
+| `auto_turns_per_run` | 12 | Turns in one continuous-mode run: the server stops the run there |
+| `auto_turns_daily_limit` | 36 | Continuous-mode turns per day for the whole site |
+| `monthly_budget_usd` | 20 | Everything above, in dollars per month (superadmins only) |
+
 ## Time Machine pictures (Edge Function `future-image`)
 
 - Code: `supabase/functions/future-image/index.ts`. Deploy:
   `npx supabase functions deploy future-image --remote=rvihvppcohqilaabrjhh --use-api --no-verify-jwt`
 - Provider: Mistral, built-in `image_generation` tool (Agents and Conversations API), model `mistral-medium-latest`.
-  It needs the secret **`MISTRAL_API_KEY`** (an API key from console.mistral.ai with API credit, not a Le Chat
-  subscription). Store it like the Anthropic key: `MISTRAL_API_KEY=...` in a temporary file,
-  `npx supabase secrets set --env-file <file> --remote=rvihvppcohqilaabrjhh`, delete the file.
+  It needs a Mistral API key (console.mistral.ai > API keys, with API credit; a Le Chat subscription is not
+  enough). A superadmin pastes it in Admin > "Time Machine pictures: image API key": the Edge Function `admin-ai`
+  checks it with Mistral (free call) and stores it in Supabase Vault (secret `image_api_key`). It is never sent back
+  to the browser. "Test image generation" draws one picture (about USD 0.10). The `MISTRAL_API_KEY` function secret
+  still works as a backup.
 - Without the key the function answers `fallback / image_provider_missing`: the vision is saved and shown without pictures.
 - Each vision gets three pictures once (about USD 0.10 each, so about USD 0.30 per vision), stored in the public bucket
   `vision-images`. "Re-render" on the page only switches between visions that already have pictures.
@@ -123,5 +152,8 @@ The database never allows removing the last superadmin.
 - **Email:** until a custom SMTP server is configured, Supabase only sends confirmation and password-reset
   emails to members of the Supabase organization, at most 2 per hour. Public sign-up needs custom SMTP first
   (see `docs/roadmap.md`).
-- **Sign-up is closed for now** (`disable_signup: true` in `supabase/auth-config.json` and `SIGNUP_OPEN = false` in`n  `src/js/config.js`). The account page shows a notice instead of the form. To open it: configure SMTP, set both
-  values, apply the config and rebuild the site.
+- **Sign-up is open without email confirmation** (`mailer_autoconfirm: true`, since 15 Dec 2026): new accounts work
+  at once. Password-reset emails still reach only the Supabase team until a custom SMTP server is configured (e.g.
+  Resend's free plan). Until then, a superadmin can send a reset from the Supabase dashboard (Authentication > Users)
+  only to team members; for others, delete the account and let them sign up again. To close sign-up: set
+  `disable_signup: true` and `SIGNUP_OPEN = false`, apply the config and rebuild.

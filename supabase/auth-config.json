@@ -1,14 +1,18 @@
 {
   "_comment": "Sign-in settings for the hosted Supabase project. Apply with: node scripts/apply-auth-config.mjs",
-  "site_url": "https://www.facultyaihub.com",
+  "_site_note": "facultyaihub.com is the final domain (www.facultyaihub.com redirects to it), so email links go straight there.",
+  "site_url": "https://facultyaihub.com",
   "uri_allow_list": "https://facultyaihub.com/**,https://www.facultyaihub.com/**,https://facultyaihub.vercel.app/**,https://*-udd-test.vercel.app/**,http://localhost:3000/**",
-  "_signup_note": "Closed until custom SMTP is configured. When opening, also set SIGNUP_OPEN = true in src/js/config.js.",
-  "disable_signup": true,
+  "_signup_note": "Open since 15 Dec 2026 for Vik's class. There is no custom SMTP yet, and Supabase's own mailer only writes to the project team, so new accounts are confirmed at once (mailer_autoconfirm) instead of by email. Password-reset emails still reach only the team until SMTP is configured (docs/operations.md). Keep SIGNUP_OPEN in src/js/config.js in sync.",
+  "disable_signup": false,
   "external_email_enabled": true,
-  "mailer_autoconfirm": false,
+  "mailer_autoconfirm": true,
   "mailer_secure_email_change_enabled": true,
   "external_anonymous_users_enabled": false,
   "password_hibp_enabled": true,
   "password_min_length": 8,
-  "password_required_characters": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789"
+  "password_required_characters": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789",
+  "_rate_note": "A whole class signs in from one campus IP address: allow 150 sign-ins/sign-ups and verifications per 5 minutes per IP.",
+  "rate_limit_otp": 150,
+  "rate_limit_verify": 150
 }
